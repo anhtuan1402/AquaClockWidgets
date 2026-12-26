@@ -43,6 +43,7 @@ class AquaApp : Application() {
 
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     val updates = Mutex()
+    val weather by lazy { WeatherStore(this) }
     val providerInfo by lazy {
         manager
             .getInstalledProvidersForPackage(packageName, android.os.Process.myUserHandle())

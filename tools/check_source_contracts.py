@@ -31,7 +31,7 @@ def main():
     manifest = ET.parse(ROOT / "app/src/main/AndroidManifest.xml").getroot()
     permissions = {p.get(ANDROID + "name") for p in manifest
                    if p.tag.startswith("uses-permission")}
-    if permissions != {"android.permission.RECEIVE_BOOT_COMPLETED"}:
+    if permissions != {"android.permission.RECEIVE_BOOT_COMPLETED","android.permission.INTERNET","android.permission.ACCESS_COARSE_LOCATION"}:
         failures.append(f"Unexpected source manifest permissions: {permissions}")
 
     app = manifest.find("application")
