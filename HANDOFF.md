@@ -102,3 +102,10 @@ cached independently of the digits. Updated spacing around 1 after
 checking 17:25, 7:18, 13:23 and 9:10 as a vector proof. HostTest now
 checks format spans and time zone after parcel transfer. Run this test
 on Android hardware separately. The proof is not an Android screenshot.
+
+## Phase 30 follow-up
+Run 51980510256 passed all 24 JVM tests and built the unsigned release and
+debug outputs. Lint flagged shader creation in onDraw and the density read.
+Cache the glass shader and outline geometry and invalidate for density changes.
+Debug build certificates can differ across runners. Back up from Settings
+before uninstalling an older debug build. Photos are excluded from JSON.

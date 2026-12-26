@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -40,13 +41,30 @@ private val duct = listOf(
     "M6 91 C35 114 58 91 58 53 V29 C58 -9 2 -9 2 29 C2 66 52 69 58 34",
 ).map { requireNotNull(PathParser.createPathFromPathData(it)) }
 
+private val outlines by lazy {
+    val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+        strokeWidth = 10f
+    }
+    duct.map { path -> Path().also { stroke.getFillPath(path, it) } }
+}
+
+private val colonCenters = floatArrayOf(27f, 73f)
+
 /** TextClock supplies local time, time-zone changes and the platform update cadence. */
 private class StandClock(context: Context) : TextClock(context) {
     private val brush = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val outline = Path()
+    private var glass: LinearGradient? = null
     private var config: Config? = null
     fun bind(c: Config) {
         if (config == c) return
+        if (c.digitStyle == DigitStyle.MIST &&
+            (glass == null || c.ink != config?.ink || c.accent != config?.accent)) {
+            glass = LinearGradient(0f, 0f, 0f, 105f,
+                intArrayOf(Color.WHITE, c.ink, c.accent, Color.WHITE), null, Shader.TileMode.CLAMP)
+        } else if (c.digitStyle != DigitStyle.MIST) glass = null
         config = c
         timeZone = c.zone.ifEmpty { null }
         fun pattern(full: Boolean): String {
@@ -60,7 +78,7 @@ private class StandClock(context: Context) : TextClock(context) {
 
     override fun onDraw(canvas: Canvas) {
         val c = config ?: return
-        val stamp = text.toString()
+        val stamp = text
         val link = c.digitStyle == DigitStyle.LINK
         val echo = c.digitStyle == DigitStyle.ECHO
         val mist = c.digitStyle == DigitStyle.MIST
@@ -87,7 +105,7 @@ private class StandClock(context: Context) : TextClock(context) {
             brush.color = color
             brush.alpha = c.digitOpacity * (if (link) 220 else 255) / 100
             if (digit == null) {
-                for (t in listOf(27f, 73f)) {
+                for (t in colonCenters) {
                     brush.style = if (echo) Paint.Style.STROKE else Paint.Style.FILL
                     brush.strokeWidth = 1.65f * sx
                     canvas.drawCircle(x + 18f*sx, y + t*sy, (if (link) 11f else 7f)*sx, brush)
@@ -104,22 +122,12 @@ private class StandClock(context: Context) : TextClock(context) {
                 brush.strokeJoin = Paint.Join.ROUND
                 brush.strokeWidth = when {
                     link -> 21f
-                    echo -> 10f
+                    echo -> 1.7f
                     mist -> 15f
                     else -> 11f
                 }
-                if (echo) {
-                    outline.reset()
-                    brush.getFillPath(duct[digit], outline)
-                    brush.strokeWidth = 1.7f
-                    drawPath(outline, brush)
-                } else {
-                    if (mist) {
-                        brush.shader = LinearGradient(0f, 0f, 0f, 105f,
-                            intArrayOf(Color.WHITE, c.ink, c.accent, Color.WHITE), null, Shader.TileMode.CLAMP)
-                    }
-                    drawPath(duct[digit], brush)
-                }
+                if (mist) brush.shader = glass
+                drawPath(if (echo) outlines[digit] else duct[digit], brush)
             }
             x += (advance - if (digit == 1) trim else 0f) * sx
             index++
@@ -143,11 +151,12 @@ fun NumeralStand(c: Config, change: (Config) -> Unit, close: () -> Unit) {
         val height = constraints.maxHeight.coerceAtLeast(1)
         val surface = effective.copy(radius = 0, shadow = false, border = 0,
             digitStyle = DigitStyle.ORIGINAL, digitHeight = 100, digitOpacity = 100)
-        val image by produceState<Bitmap?>(null, surface, width, height) {
+        val density = LocalDensity.current.density
+        val image by produceState<Bitmap?>(null, surface, width, height, density) {
             value = withContext(Dispatchers.Default) {
                 val ratio = min(1f, sqrt(480000f / width / height))
                 Artwork.background(context, surface, (width * ratio).toInt().coerceAtLeast(1),
-                    (height * ratio).toInt().coerceAtLeast(1), context.resources.displayMetrics.density * ratio)
+                    (height * ratio).toInt().coerceAtLeast(1), density * ratio)
             }
         }
         image?.let {
