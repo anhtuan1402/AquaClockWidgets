@@ -292,3 +292,8 @@ zero failed/skipped; lint debug and release each report zero errors and two
 warnings (Gradle version and unused recent string). Build outputs and
 checksums uploaded. API 30 visual host step still running at audit time.
 See HANDOFF.md for exact artifact links. No production signing.
+
+## Digital clock update
+Source checks passed for 72 faces. New tests cover glass depth, old backups
+and the digital contact sheet. CI now runs build and visual checks separately.
+Previous 64-face QA is historical. Await CI for actual Android evidence.

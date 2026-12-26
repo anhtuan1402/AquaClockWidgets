@@ -63,3 +63,8 @@ Next: showcase digital faces first, expose depth, run fresh CI and inspect artif
 Home and Explore surface the new designs first. The Style tab offers glass
 intensity and a warm/cool sample wallpaper in Clear mode. Preview wallpaper
 is never included in the widget. Next: verify the 72-face catalog and CI.
+
+## Phase 27 — CI
+The visual job runs separately from release checks. Download digital.png
+and home.png from aqua-visual, inspect actual Android 11 host results.
+No production signing or merging. See git log for latest commits.
