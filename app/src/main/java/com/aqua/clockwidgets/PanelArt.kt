@@ -11,6 +11,7 @@ import java.util.Locale
 import kotlin.math.*
 
 class PanelArt(val context:Context,val c:Config,val locale:Locale) {
+    private var ink=c.ink
     val p=c.panel
     val style=PanelCatalog.specs[c.face]?.pattern ?: Pattern.STACK
     val vi=locale.language=="vi"
@@ -25,7 +26,7 @@ class PanelArt(val context:Context,val c:Config,val locale:Locale) {
     lateinit var canvas:Canvas
     var w=0f
     var h=0f
-    fun label(value:String,x:Float,y:Float,width:Float,height:Float,color:Int=c.ink,bold:Boolean=false) {
+    fun label(value:String,x:Float,y:Float,width:Float,height:Float,color:Int=ink,bold:Boolean=false) {
         if(value.isBlank() || width<1 || height<1) return
         text.add(value)
         brush.reset();brush.isAntiAlias=true;brush.color=color
@@ -35,10 +36,10 @@ class PanelArt(val context:Context,val c:Config,val locale:Locale) {
         brush.textSize=min(height*.84f,width*96f/brush.measureText(value).coerceAtLeast(1f))
         canvas.drawText(value,x,y-(brush.ascent()+brush.descent())*.5f,brush)
     }
-    fun title(value:String) = label(value,w/2,h/2,w,h,c.ink,true)
+    fun title(value:String) = label(value,w/2,h/2,w,h,ink,true)
     fun pair(a:String,b:String) {
         if(h<37 || w>h*4) title("$a  $b")
-        else { label(a,w*.5f,h*.22f,w,h*.34f,c.accent);label(b,w*.5f,h*.68f,w,h*.58f,c.ink,true) }
+        else { label(a,w*.5f,h*.22f,w,h*.34f,c.accent);label(b,w*.5f,h*.68f,w,h*.58f,ink,true) }
     }
     fun line(x:Float,y:Float,x2:Float,y2:Float,width:Float,color:Int) {
         brush.reset();brush.isAntiAlias=true;brush.color=color;brush.strokeWidth=width;brush.strokeCap=Paint.Cap.ROUND
@@ -58,6 +59,7 @@ class PanelArt(val context:Context,val c:Config,val locale:Locale) {
             canvas.drawRoundRect(area,c.radius.toFloat(),c.radius.toFloat(),brush)
         }
         for(cell in cells) canvas.withSave {
+            ink=if(c.dynamic)c.ink else p.colors[cell.part] ?: c.ink
             translate(cell.x.toFloat(),cell.y.toFloat())
             w=cell.w.toFloat();h=cell.h.toFloat()
             clipRect(0f,0f,w,h)
@@ -88,7 +90,7 @@ class PanelArt(val context:Context,val c:Config,val locale:Locale) {
         brush.color=c.accent
         if(ratio!=null) canvas.drawArc(arc,145f,250f*ratio.coerceIn(0f,1f),false,brush)
         if(angle!=null) canvas.withSave {rotate(angle.toFloat(),w/2,h/2);line(w/2,h/2-r*1.06f,w/2,h/2-r*.72f,4f,c.accent)}
-        label(value,w/2,h*.48f,r*1.64f,r*.86f,c.ink,true)
+        label(value,w/2,h*.48f,r*1.64f,r*.86f,ink,true)
         label(name,w/2,h*.8f,w*.84f,h*.21f,c.accent)
     }
     private fun drawForecast(mod:Module) {
@@ -96,7 +98,7 @@ class PanelArt(val context:Context,val c:Config,val locale:Locale) {
         if(f==null) {
             if(mod==p.parts.firstOrNull {it in Panel.weatherParts}) {
                 val iw=min(w*.32f,h)
-                weatherArt.draw(canvas,0f,(h-iw)/2,iw,null,true,p.icon,c.ink)
+                weatherArt.draw(canvas,0f,(h-iw)/2,iw,null,true,p.icon,ink)
                 label(context.getString(R.string.wx_empty),(w+iw)/2,h/2,w-iw,h)
             }
             return
@@ -124,14 +126,14 @@ class PanelArt(val context:Context,val c:Config,val locale:Locale) {
                     val r=min(w,h)*.49f
                     brush.reset();brush.isAntiAlias=true;brush.color=0x28ffffff
                     canvas.drawCircle(w/2,h/2,r,brush)
-                    weatherArt.draw(canvas,w/2-r*.46f,h/2-r*.89f,r*.92f,current.code,current.day!=false,p.icon,c.ink)
-                    label(temp,w/2,h/2+r*.42f,r*1.5f,r*.8f,c.ink,true)
+                    weatherArt.draw(canvas,w/2-r*.46f,h/2-r*.89f,r*.92f,current.code,current.day!=false,p.icon,ink)
+                    label(temp,w/2,h/2+r*.42f,r*1.5f,r*.8f,ink,true)
                     return
                 }
                 val iw=min(w*.42f,h)
-                weatherArt.draw(canvas,0f,(h-iw)/2,iw,current.code,current.day!=false,p.icon,c.ink)
+                weatherArt.draw(canvas,0f,(h-iw)/2,iw,current.code,current.day!=false,p.icon,ink)
                 val show=p.labels && h>=33 && style!=Pattern.PILL
-                label(temp,(w+iw)/2,if(show)h*.34f else h*.5f,w-iw,if(show)h*.72f else h,c.ink,true)
+                label(temp,(w+iw)/2,if(show)h*.34f else h*.5f,w-iw,if(show)h*.72f else h,ink,true)
                 if(show)label(sky+extra,(w+iw)/2,h*.84f,w-iw,h*.3f,c.accent)
             }
             Module.AIR -> dial("US AQI",f.air?.aqi?.toString() ?: "—",f.air?.aqi?.div(300f))
@@ -165,12 +167,12 @@ class PanelArt(val context:Context,val c:Config,val locale:Locale) {
                             line(pos(d.low),y,pos(d.high),y,4f,c.accent)
                         } else {
                             val iw=min(w*.18f,rh)
-                            weatherArt.draw(canvas,w*.6f-iw/2,y-iw/2,iw,d.code,true,p.icon,c.ink)
+                            weatherArt.draw(canvas,w*.6f-iw/2,y-iw/2,iw,d.code,true,p.icon,ink)
                         }
                     } else {
                         label(name,x,h*.14f,cw,h*.27f)
                         val iw=min(cw*.8f,h*.42f)
-                        weatherArt.draw(canvas,x-iw/2,h*.48f-iw/2,iw,d.code,true,p.icon,c.ink)
+                        weatherArt.draw(canvas,x-iw/2,h*.48f-iw/2,iw,d.code,true,p.icon,ink)
                         label(d.high.temp(us)+" "+d.low.temp(us),x,h*.84f,cw*.94f,h*.29f,c.accent)
                     }
                 }
@@ -189,11 +191,11 @@ class PanelArt(val context:Context,val c:Config,val locale:Locale) {
                         v.rain?.let { line(x,h*.66f,x,h*(.66f-.34f*it/100),min(8f,cw*.23f),c.accent) }
                     } else if(style==Pattern.CURVE) {
                         val y=v.temp?.let {h*(.64f-.33f*((it-lo)/span).toFloat())}
-                        if(y!=null) { prev?.let {line(x-cw,it,x,y,2f,c.accent)};line(x,y,x+.1f,y,5f,c.ink) }
+                        if(y!=null) { prev?.let {line(x-cw,it,x,y,2f,c.accent)};line(x,y,x+.1f,y,5f,ink) }
                         prev=y
                     } else {
                         val iw=min(cw*.8f,h*.45f)
-                        weatherArt.draw(canvas,x-iw/2,h*.46f-iw/2,iw,v.code,v.day!=false,p.icon,c.ink)
+                        weatherArt.draw(canvas,x-iw/2,h*.46f-iw/2,iw,v.code,v.day!=false,p.icon,ink)
                     }
                     label(if(mod==Module.RAIN)v.rain.percent() else v.temp.temp(us)+if(p.rain && cw>54) " "+v.rain.percent() else "",
                         x,h*.84f,cw*.95f,h*.28f,c.accent,true)
@@ -259,7 +261,7 @@ class PanelArt(val context:Context,val c:Config,val locale:Locale) {
                 val start=(if(month)focus.withDayOfMonth(1) else focus).startOfWeek(p.monday)
                 val top=if(month)min(h*.22f,48f) else 0f
                 if(month) {
-                    label(focus.format(DateTimeFormatter.ofPattern("MMM yyyy",locale)),w/2,top/2,w*.52f,top*.78f,c.ink,true)
+                    label(focus.format(DateTimeFormatter.ofPattern("MMM yyyy",locale)),w/2,top/2,w*.52f,top*.78f,ink,true)
                     if(w>=156 && h>=174) {
                         label("‹",24f,top/2,32f,top)
                         label("›",w-24,top/2,32f,top)
@@ -283,9 +285,9 @@ class PanelArt(val context:Context,val c:Config,val locale:Locale) {
                         }
                         val l=VietCalendar.lunar(d)
                         label(d.dayOfMonth.toString(),x,if(dual)y-ch*.18f else y,cw*.95f,ch*if(dual).59f else .88f,
-                            if(d==today || d.dayOfWeek.value>5)c.accent else c.ink,d==today)
+                            if(d==today || d.dayOfWeek.value>5)c.accent else ink,d==today)
                         if(dual) label(if(l.day==1)"1/${l.month}" else l.day.toString(),x,y+ch*.26f,cw,ch*.4f,
-                            if(l.day==1 || l.day==15)c.accent else (c.ink and 0xffffff) or 0xb0000000.toInt())
+                            if(l.day==1 || l.day==15)c.accent else (ink and 0xffffff) or 0xb0000000.toInt())
                     }
                 }
             }

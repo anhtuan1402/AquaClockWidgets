@@ -127,12 +127,12 @@ fun arrange(c:Config,w:Int,h:Int):List<Cell> {
         val mod=rowParts[if(lead) r else r*columns]
         when {
             columns>1 -> 1f
-            mod==Module.TIME -> 2.6f*p.emphasis/100
+            mod==Module.TIME -> 2.6f
             mod==Module.MONTH -> 5f
             mod in listOf(Module.HOURLY,Module.DAILY,Module.RANGE,Module.WEEK,Module.RAIN) -> 2.4f
             mod==Module.WEATHER && style!=Pattern.STRIP -> 1.8f
             else -> 1f
-        }
+        } * (p.weights[mod] ?: 100)/100f
     }
     val left=if(lead) (w*.53f).toInt() else 0
     val out=mutableListOf<Cell>()

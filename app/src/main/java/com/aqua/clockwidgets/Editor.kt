@@ -126,7 +126,7 @@ fun Editor(
             else -> sizeFor(commonSizes[availableSelected])
         }
     val caps = ClockCapabilities.forConfig(c, size, Build.VERSION.SDK_INT)
-    var group by rememberSaveable { mutableIntStateOf(0) }
+    var group by rememberSaveable { mutableIntStateOf(if(c.panel.parts.isEmpty()) 0 else 3) }
     var warmBackdrop by rememberSaveable { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     var saving by rememberSaveable { mutableStateOf(false) }
@@ -280,7 +280,7 @@ fun Editor(
                                 R.string.style,
                                 R.string.background,
                                 R.string.layout,
-                                R.string.details,
+                                if(c.panel.parts.isEmpty()) R.string.details else R.string.modules,
                                 R.string.tap,
                             )
                             .forEachIndexed { i, t ->
@@ -305,7 +305,7 @@ fun Editor(
                         if (!caps.dateAvailable) Muted(stringResource(R.string.small_hint))
                         when (group) {
                             0 -> {
-                                if (!face.analog) {
+                                if (!face.analog && (c.panel.parts.isEmpty() || Module.TIME in c.panel.parts)) {
                                     NumeralPicker(c, ::change) { desk = true }
                                     if (c.hasLettering) {
                                         Adjust(R.string.digit_height, c.digitHeight, 80..350) {
@@ -391,6 +391,14 @@ fun Editor(
                                 }
                             }
                             3 -> {
+                                if(!face.analog && face.panelSpec==null) {
+                                    Toggle(R.string.enable_modules,c.panel.parts.isNotEmpty()) {
+                                        change(c.copy(panel=if(it) Panel(parts=listOf(Module.TIME,Module.LUNAR)) else Panel()))
+                                    }
+                                }
+                                if(!face.analog && c.panel.parts.isNotEmpty()) {
+                                    PanelEditor(c,size,::change)
+                                } else {
                                 if (caps.zoneAvailable)
                                     ZoneChoice(c.zone) { change(c.copy(zone = it)) }
                                 if (!face.analog) {
@@ -417,6 +425,7 @@ fun Editor(
                                     (face.seconds && !caps.secondsAvailable) ||
                                     (!face.analog && c.format != Format.H24 && !caps.periodAvailable)
                                 ) Muted(stringResource(R.string.size_preference_hint))
+                                }
                             }
                             else -> {
                                 Heading(R.string.tap)
@@ -515,7 +524,7 @@ private fun Style(c: Config, caps: ClockCapabilities, change: (Config) -> Unit) 
         else Muted(stringResource(R.string.legacy))
         Toggle(R.string.hour_marks, c.hours) { change(c.copy(hours = it)) }
         Toggle(R.string.minute_marks, c.minutes) { change(c.copy(minutes = it)) }
-    } else {
+    } else if(c.panel.parts.isEmpty() || Module.TIME in c.panel.parts) {
         if (c.hasLettering) {
             Adjust(R.string.tracking, c.tracking, -4..20) { change(c.copy(tracking = it)) }
         } else if (!face.special) {
@@ -531,7 +540,7 @@ private fun Style(c: Config, caps: ClockCapabilities, change: (Config) -> Unit) 
 }
 
 @Composable
-private fun Adjust(title: Int, value: Int, range: IntRange, select: (Int) -> Unit) {
+internal fun Adjust(title: Int, value: Int, range: IntRange, select: (Int) -> Unit) {
     val name = stringResource(title)
     Text(stringResource(R.string.value, name, value), Modifier.padding(top = 8.dp))
     val slider =
@@ -551,7 +560,7 @@ private fun Adjust(title: Int, value: Int, range: IntRange, select: (Int) -> Uni
 }
 
 @Composable
-private fun ColorRow(title: Int, value: Int, select: (Int) -> Unit) {
+internal fun ColorRow(title: Int, value: Int, select: (Int) -> Unit) {
     var open by remember { mutableStateOf(false) }
     val hex = String.format(Locale.ROOT, "%06X", value and 0xffffff)
     Row(

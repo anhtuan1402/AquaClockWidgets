@@ -389,4 +389,20 @@
     <string name="f_smart_night">Bảng đêm</string>
     <string name="f_smart_today">Việt Nam hôm nay</string>
     <string name="smart_group">Bảng thông minh</string>
+    <string name="modules">Thành phần widget</string>
+    <string name="enable_modules">Kết hợp thông tin khác</string>
+    <string name="module_tip">Xếp từ trên xuống. Tăng kích thước để hiện thêm. Lịch dùng UTC+7. Bật và chọn nơi trong Thời tiết để hiện dự báo.</string>
+    <string name="module_earlier">Đưa lên</string>
+    <string name="module_later">Đưa xuống</string>
+    <string name="module_drop">Bỏ</string>
+    <string name="module_gap">Khoảng cách</string>
+    <string name="module_weight">Chiều cao mục</string>
+    <string name="module_default">Nơi đang chọn</string>
+    <string name="module_range">Hiện nhiệt độ cao và thấp</string>
+    <string name="module_label">Mô tả thời tiết</string>
+    <string name="module_reset">Đặt lại các mục</string>
+    <string name="module_days">Số ngày dự báo</string>
+    <string name="module_hours">Số giờ dự báo</string>
+    <string name="module_add">Thêm mục</string>
+    <string name="module_shown">Hiện ở kích thước này</string>
 </resources>

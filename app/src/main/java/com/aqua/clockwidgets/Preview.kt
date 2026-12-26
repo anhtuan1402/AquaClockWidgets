@@ -50,7 +50,8 @@ fun ClockPreview(
         // A new input gets a new result container immediately. produceState's
         // original value can otherwise survive a key change and display the
         // previous face while a recycled item is being rendered.
-        val result = remember(c, size, context, desk, configuration) {
+        val weatherRevision = if(c.panel.usesWeather) context.aqua.weather.revision.collectAsState().value else 0L
+        val result = remember(c, size, context, desk, configuration,weatherRevision) {
             mutableStateOf<Result<RemoteViews>?>(null)
         }
         LaunchedEffect(result) {

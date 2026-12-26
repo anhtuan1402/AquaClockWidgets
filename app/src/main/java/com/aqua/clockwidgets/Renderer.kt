@@ -126,7 +126,7 @@ class Renderer(
         root.setViewPadding(R.id.layers, px(m.pad), px(m.pad), px(m.pad), px(m.pad))
         if (cells.isNotEmpty()) {
             cells.firstOrNull { it.part == Module.TIME }?.let {
-                label(ClockTime.pattern(c.format,false,false,false),it.x,it.y,it.w,it.h,c.ink,
+                label(ClockTime.pattern(c.format,false,false,false),it.x,it.y,it.w,it.h,if(c.dynamic)c.ink else c.panel.colors[Module.TIME] ?: c.ink,
                     4.72f,true,ClockTime.pattern(c.format,true,false,false),align=c.align)
             }
         } else if (face.analog) analog() else digital()

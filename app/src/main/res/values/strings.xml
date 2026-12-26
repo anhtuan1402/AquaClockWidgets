@@ -390,4 +390,20 @@
     <string name="f_smart_night">Night dashboard</string>
     <string name="f_smart_today">Vietnam today</string>
     <string name="smart_group">Smart panels</string>
+    <string name="modules">Widget sections</string>
+    <string name="enable_modules">Combine with other information</string>
+    <string name="module_tip">Sections fit from the top. Larger sizes show more. Dates use UTC+7. For weather, enable and select a location in Weather.</string>
+    <string name="module_earlier">Move earlier</string>
+    <string name="module_later">Move later</string>
+    <string name="module_drop">Remove</string>
+    <string name="module_gap">Section spacing</string>
+    <string name="module_weight">Section height</string>
+    <string name="module_default">Active location</string>
+    <string name="module_range">Show highs and lows</string>
+    <string name="module_label">Condition text</string>
+    <string name="module_reset">Reset sections</string>
+    <string name="module_days">Forecast days</string>
+    <string name="module_hours">Forecast hours</string>
+    <string name="module_add">Add section</string>
+    <string name="module_shown">Visible at this size</string>
 </resources>
