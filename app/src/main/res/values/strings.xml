@@ -208,4 +208,7 @@
     </plurals>
     <string name="widget_fallback">A simpler live clock was installed. Your design is saved; open the app to retry.</string>
     <string name="wallpaper_contrast_hint">Check text and hands against the actual wallpaper or photo.</string>
+    <string name="studio_title">Make time yours.</string>
+    <string name="studio_subtitle">Live clocks, crafted for your home screen.</string>
+    <string name="collection_title">Your clocks</string>
 </resources>

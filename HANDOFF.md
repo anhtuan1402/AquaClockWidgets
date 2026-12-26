@@ -15,7 +15,8 @@ If CI fails, inspect logs and fix the actual error.
 
 ## Latest checkpoint
 Phase 18: Aqua Studio design system and research direction implemented.
-Next: Phase 19 editorial Home/Explore/My Widgets/Settings; then Phase 20
+Phase 19: editorial home, larger gallery previews, library summary and navigation redesign implemented. No new device QA.
+Next: Phase 20
 expand to 60–80 original faces, Phase 21 editor, Phase 22 motion/haptic,
 Phase 23 visual QA, Phase 24 build verification. See git log for exact
 commits. This document is updated after checkpoints.

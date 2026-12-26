@@ -13,6 +13,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment as Align
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
@@ -49,11 +51,10 @@ private fun Tile(face: Face, data: Library, edit: EditClock, modifier: Modifier 
     val title = stringResource(face.name)
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Column(Modifier.padding(8.dp)) {
+        Column(Modifier.padding(10.dp)) {
             // Separate the main action from the favorite action for touch and TalkBack.
             Column(
                 Modifier.fillMaxWidth()
@@ -63,8 +64,8 @@ private fun Tile(face: Face, data: Library, edit: EditClock, modifier: Modifier 
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
                     ClockPreview(
                         c,
-                        Box(148, 132),
-                        Modifier.fillMaxWidth().height((maxWidth * .84f).coerceIn(104.dp, 180.dp)),
+                        if (face.analog) Box(144, 144) else Box(148, 112),
+                        Modifier.fillMaxWidth().height((maxWidth * .95f).coerceIn(112.dp, 200.dp)),
                     )
                 }
                 Text(
@@ -101,7 +102,7 @@ private fun Shelf(list: List<Face>, data: Library, edit: EditClock) {
 @Composable
 fun Home(data: Library, edit: EditClock, explore: () -> Unit) {
     val featured = remember {
-        listOf("tidal", "meridian", "studio", "drift", "words", "lcd").map { Catalog[it] }
+        listOf("glass", "isles", "poster", "halo", "reef", "folio").map { Catalog[it] }
     }
     val pager = rememberPagerState { featured.size }
     val active = featured[pager.currentPage]
@@ -115,9 +116,12 @@ fun Home(data: Library, edit: EditClock, explore: () -> Unit) {
         )
     LazyColumn(
         contentPadding = PaddingValues(bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
         item {
+            Text(stringResource(R.string.studio_title), style = MaterialTheme.typography.displaySmall)
+            Text(stringResource(R.string.studio_subtitle), style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp, bottom = 12.dp))
             Heading(R.string.featured) {
                 Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     featured.indices.forEach { i ->
@@ -136,18 +140,22 @@ fun Home(data: Library, edit: EditClock, explore: () -> Unit) {
                 ->
                 val face = featured[page]
                 val c = face.defaults(data.settings)
-                ClockPreview(
-                    c,
-                    Box(320, 168),
-                    Modifier.fillMaxWidth().height(168.dp).clickable { edit(c, 0, null) },
-                )
+                Box(
+                    Modifier.fillMaxWidth().height(254.dp).clip(RoundedCornerShape(32.dp))
+                        .background(Brush.linearGradient(listOf(Color(face.background), Color(face.highlight).copy(alpha = .25f))))
+                        .clickable { edit(c, 0, null) }.padding(24.dp),
+                    contentAlignment = Align.Center,
+                ) {
+                    ClockPreview(c, if (face.analog) Box(192, 192) else Box(296, 152),
+                        Modifier.fillMaxSize())
+                }
             }
             Row(Modifier.padding(vertical = 10.dp), verticalAlignment = Align.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(
                         stringResource(active.name),
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 20.sp,
+                        fontSize = 23.sp,
                     )
                     Muted(groups[active.group.ordinal])
                 }
@@ -238,7 +246,7 @@ fun Explore(data: Library, edit: EditClock) {
         }
     }
     LazyVerticalGrid(
-        GridCells.Adaptive(150.dp),
+        GridCells.Adaptive(160.dp),
         state = grid,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),

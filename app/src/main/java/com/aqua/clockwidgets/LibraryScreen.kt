@@ -28,9 +28,20 @@ fun MyWidgets(data: Library, edit: EditClock) {
     var remove by remember { mutableStateOf<Preset?>(null) }
     LazyColumn(
         contentPadding = PaddingValues(bottom = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item {
+            Text(stringResource(R.string.collection_title), style = MaterialTheme.typography.headlineLarge)
+            Row(Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                listOf(R.string.installed to data.installed.size, R.string.saved to data.presets.size).forEach { (label, count) ->
+                    Surface(Modifier.weight(1f), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
+                        Column(Modifier.padding(20.dp)) {
+                            Text(count.toString(), style = MaterialTheme.typography.displaySmall)
+                            Text(stringResource(label), style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
+                }
+            }
             Heading(R.string.installed)
             if (data.installed.isEmpty()) Muted(stringResource(R.string.installed_empty))
         }
@@ -95,14 +106,14 @@ private fun LibraryRow(
     var show by remember { mutableStateOf(false) }
     Row(
         Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(28.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .clickable(onClick = click)
-            .padding(10.dp),
+            .padding(14.dp),
         verticalAlignment = Align.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        ClockPreview(c, Box(100, 84), Modifier.width(100.dp).height(84.dp))
+        ClockPreview(c, Box(120, 104), Modifier.width(120.dp).height(104.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 name,
@@ -151,6 +162,8 @@ fun Preferences(data: Library) {
     }
     LazyColumn(contentPadding = PaddingValues(bottom = 28.dp)) {
         item {
+            Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainer) {
+                Column(Modifier.fillMaxWidth().padding(20.dp)) {
             Heading(R.string.theme)
             Choices(
                 names(R.string.system, R.string.light, R.string.dark, R.string.black),
@@ -160,6 +173,8 @@ fun Preferences(data: Library) {
             }
             if (Build.VERSION.SDK_INT >= 31)
                 Toggle(R.string.dynamic, s.dynamic) { save(s.copy(dynamic = it)) }
+                }
+            }
             Heading(R.string.language)
             val languages = listOf("", "en", "vi")
             val active = AppCompatDelegate.getApplicationLocales()[0]?.language.orEmpty()

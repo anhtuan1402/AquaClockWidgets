@@ -170,7 +170,7 @@ private fun Studio(data: Library, request: Int, finish: () -> Unit, submit: (Int
                             if (tab == 0) stringResource(R.string.app_name) else titles[tab],
                             Modifier.weight(1f),
                             fontWeight = FontWeight.Bold,
-                            fontSize = 22.sp,
+                            fontSize = 25.sp,
                             letterSpacing = (-.65).sp,
                         )
                         if (tab == 0) IconButton({ tab = 1 }) { Glyph(Symbol.EXPLORE, titles[1]) }
@@ -185,9 +185,14 @@ private fun Studio(data: Library, request: Int, finish: () -> Unit, submit: (Int
                     }
                 }
                 if (!wide)
+                    Surface(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        shape = RoundedCornerShape(28.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                    ) {
                     NavigationBar(
                         windowInsets = WindowInsets(0, 0, 0, 0),
-                        containerColor = MaterialTheme.colorScheme.surface,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     ) {
                         titles.forEachIndexed { i, t ->
                             NavigationBarItem(
@@ -204,6 +209,7 @@ private fun Studio(data: Library, request: Int, finish: () -> Unit, submit: (Int
                                 },
                             )
                         }
+                    }
                     }
             }
         }
