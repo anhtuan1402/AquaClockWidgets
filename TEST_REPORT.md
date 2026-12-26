@@ -318,3 +318,24 @@ Undertow, Liquid glass and navigation. These are app and Android host renders.
 Full catalog coverage, other sizes, photos, OEM launchers and power remain
 unverified. App code is identical to c8176668. The subsequent single-job
 workflow has no emulator steps.
+
+### Numeral controls and foreground paths, phases 28–30
+
+Source cc9e443dec926a370508849bed7445480ab72dd0 on production-hardening.
+[Build 51981216947](https://github.com/anhtuan1402/AquaClockWidgets/actions/runs/51981216947)
+passed in job 160717903064. XML reports in 17924947298 show 24/24 JVM
+tests passed and no skips. Debug and release lint each report 0 errors
+and one Gradle update warning. Instrumentation APK compiled only.
+Verified all four checksums from build artifact 17924858957.
+Debug APK SHA-256 is 0c364b6e823f101c7630c069aa276fe8bb23628aaacb5201d2f9cea0d80656ac.
+
+Reviewed vector proofs using the original desk paths for 17:25 on a shared
+dark background, plus 7:18, 13:23 and 9:10. Tightened spacing around 1 and
+increased the horizontal margin to accommodate a round cap on 4.
+Run python tools/check_desk_bounds.py with fontTools for 34,560 geometry
+checks (four styles, each minute of a day, both zero settings and three
+tracking values). All passed. These checks cover outer bounds, not readability,
+Android rendering, accessibility, thermal behavior or real power consumption.
+No emulator job was run. Check the installed widget on Android 11–17 before
+merging, especially the two color spans, system thin fonts, compression, time
+zone, midnight, 12/24 hour changes and launcher-specific sizing.

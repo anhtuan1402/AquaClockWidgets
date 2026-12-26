@@ -109,3 +109,11 @@ debug outputs. Lint flagged shader creation in onDraw and the density read.
 Cache the glass shader and outline geometry and invalidate for density changes.
 Debug build certificates can differ across runners. Back up from Settings
 before uninstalling an older debug build. Photos are excluded from JSON.
+
+## Latest verified Android source
+cc9e443dec926a370508849bed7445480ab72dd0, CI 51981216947, 24/24 JVM
+tests passed, lint clean except the Gradle update advisory. See TEST_REPORT.md.
+This documentation checkpoint adds the offline bounds check. Continue on
+production-hardening with device checks, in particular HostTest and visual
+comparison of the same installed face under all six choices. The four custom
+path styles are for Desk. The home screen uses live TextClock approximations.
