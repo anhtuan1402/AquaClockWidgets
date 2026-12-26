@@ -139,3 +139,5 @@ path styles are for Desk. The home screen uses live TextClock approximations.
 - Phase 40 — Combine live system time with 24 smart layouts across 140 catalog entries. Source checks passed. Compact layouts use a subset of modules. Verify time and lunar day transitions separately.
 
 - Phase 41 — Add reorderable panel sections, custom colors, row sizing and independent locations. Source checks passed. Rendering remains constrained by launcher size. Confirm editor usability on devices.
+
+- Phase 42 — Surface the daily summary, reorganize navigation and add discovery filters. Source contract checks passed. Check small-screen navigation and category ordering on Android.

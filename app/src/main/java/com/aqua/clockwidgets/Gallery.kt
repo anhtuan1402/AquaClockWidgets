@@ -108,7 +108,7 @@ private fun Shelf(list: List<Face>, data: Library, edit: EditClock) {
 }
 
 @Composable
-fun Home(data: Library, edit: EditClock, explore: () -> Unit) {
+fun Home(data: Library, edit: EditClock, weather: () -> Unit = {}, calendar: () -> Unit = {}, explore: () -> Unit) {
     val featured = remember { listOf(Catalog["smart_today"],Catalog["smart_liquid"]) + NumeralFaces.all + DigitalDrop.featured.take(2) }
     val pager = rememberPagerState { featured.size }
     val active = featured[pager.currentPage]
@@ -137,6 +137,7 @@ fun Home(data: Library, edit: EditClock, explore: () -> Unit) {
         contentPadding = PaddingValues(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
+        item { TodayStrip(weather,calendar) }
         item {
             Heading(if(active.panelSpec!=null) R.string.smart_group else R.string.digital) {
                 Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -187,6 +188,12 @@ fun Home(data: Library, edit: EditClock, explore: () -> Unit) {
         item {
             Heading(R.string.group_numerals)
             Shelf(NumeralFaces.all, data, edit)
+        }
+        listOf(Collection.SMART,Collection.DATES,Collection.SKY).forEach { group ->
+            item(key=group.name) {
+                Heading(when(group){Collection.SMART -> R.string.smart_group;Collection.SKY -> R.string.forecast;else -> R.string.almanac}) {Cmd(R.string.see_all,explore)}
+                Shelf(Catalog.all.filter {it.group==group},data,edit)
+            }
         }
         item {
             Heading(R.string.group_liquid) { Cmd(R.string.see_all, explore) }
@@ -243,6 +250,7 @@ fun Home(data: Library, edit: EditClock, explore: () -> Unit) {
 fun Explore(data: Library, edit: EditClock) {
     var query by rememberSaveable { mutableStateOf("") }
     var kind by rememberSaveable { mutableIntStateOf(0) }
+    var look by rememberSaveable { mutableIntStateOf(0) }
     var collection by rememberSaveable { mutableIntStateOf(0) }
     var size by rememberSaveable { mutableIntStateOf(0) }
     val resources = androidx.compose.ui.platform.LocalResources.current
@@ -276,15 +284,27 @@ fun Explore(data: Library, edit: EditClock) {
             matches &&
                 when (kind) {
                     1 -> face.analog
-                    2 -> !face.analog
+                    2 -> !face.analog && face.panelSpec==null
+                    4 -> face.group==Collection.SKY
+                    5 -> face.group==Collection.DATES
+                    6 -> face.group==Collection.SMART
                     3 -> face.id in data.favorites
+                    else -> true
+                } &&
+                when(look) {
+                    1 -> face.defaults().surface==SurfaceMode.CLEAR
+                    2 -> face.isGlass || face.panelSpec?.pattern in listOf(Pattern.ICE, Pattern.GLASS)
+                    3 -> (face.panelSpec?.parts?.size ?: 1)<=2
+                    4 -> (face.panelSpec?.parts?.size ?: 1)>2
+                    5 -> android.graphics.Color.red(face.background.toInt())>android.graphics.Color.blue(face.background.toInt())
+                    6 -> android.graphics.Color.red(face.background.toInt())<=android.graphics.Color.blue(face.background.toInt())
                     else -> true
                 } &&
                 (collection == 0 || face.group.ordinal + 1 == collection) &&
                 (size == 0 || sizeFor(commonSizes[size - 1]).let { face.supports(it.w, it.h) })
         }
     val grid = rememberLazyGridState()
-    val filterKey = "$kind/$collection/$size/$query"
+    val filterKey = "$look/$kind/$collection/$size/$query"
     var lastFilterKey by rememberSaveable { mutableStateOf(filterKey) }
     LaunchedEffect(filterKey) {
         if (lastFilterKey != filterKey) {
@@ -317,12 +337,14 @@ fun Explore(data: Library, edit: EditClock) {
                     shape = RoundedCornerShape(20.dp),
                 )
                 Choices(
-                    names(R.string.all, R.string.analog, R.string.digital, R.string.favorites),
+                    names(R.string.all, R.string.analog, R.string.digital, R.string.favorites, R.string.forecast, R.string.almanac, R.string.smart_group),
                     kind,
                 ) {
                     kind = it
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Pick(names(R.string.style,R.string.clear_filter,R.string.glass_filter,R.string.compact_filter,
+                        R.string.dense_filter,R.string.warm_filter,R.string.cool_filter),look) {look=it}
                     Pick(groups, collection) { collection = it }
                     Pick(
                         listOf(stringResource(R.string.size)) +
@@ -374,6 +396,38 @@ fun Pick(labels: List<String>, value: Int, choose: (Int) -> Unit) {
                         open = false
                     },
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TodayStrip(weather:()->Unit, calendar:()->Unit) {
+    val locale=localLanguage()
+    val vi=locale.language=="vi"
+    val today=vietnamToday()
+    val repo=LocalContext.current.aqua.weather
+    val prefs by repo.settings.collectAsState()
+    val rev by repo.revision.collectAsState()
+    val f=remember(rev,prefs) {repo.cached()}
+    val now by produceState(java.time.Instant.now().epochSecond) {
+        while(true) { value=java.time.Instant.now().epochSecond;kotlinx.coroutines.delay(60000) }
+    }
+    Surface(shape=RoundedCornerShape(26.dp),color=MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Row(Modifier.fillMaxWidth().padding(8.dp),verticalAlignment=Align.CenterVertically) {
+            Column(Modifier.weight(1.2f).clickable(onClick=calendar).padding(8.dp)) {
+                Text(today.format(java.time.format.DateTimeFormatter.ofPattern("EEE, d MMM",locale)),
+                    style=MaterialTheme.typography.titleMedium)
+                val date=VietCalendar.lunar(today)
+                Text((if(vi)"Âm " else "Lunar ")+date.short(vi)+" · "+date.yearName,style=MaterialTheme.typography.labelMedium)
+            }
+            Row(Modifier.weight(1f).clickable(onClick=weather).heightIn(min=52.dp),verticalAlignment=Align.CenterVertically) {
+                WeatherGlyph(f?.current?.code,f?.current?.day!=false,prefs.icons,38)
+                Column {
+                    Text(f?.current?.temp?.temp(prefs.imperial) ?: stringResource(R.string.forecast),style=MaterialTheme.typography.titleMedium)
+                    if(f!=null) Text(if(f.stale(now))stringResource(R.string.wx_stale) else f.place.name.substringBefore(','),
+                        style=MaterialTheme.typography.labelSmall,maxLines=2,overflow=TextOverflow.Ellipsis)
+                }
             }
         }
     }

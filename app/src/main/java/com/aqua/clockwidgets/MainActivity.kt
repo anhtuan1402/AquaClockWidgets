@@ -135,8 +135,8 @@ private fun Studio(data: Library, request: Int, finish: () -> Unit, submit: (Int
         }
         return
     }
-    val titles = names(R.string.home, R.string.explore, R.string.mine, R.string.forecast, R.string.almanac)
-    val icons = listOf(Symbol.HOME, Symbol.EXPLORE, Symbol.WIDGETS, Symbol.SUN, Symbol.CALENDAR)
+    val titles = names(R.string.home, R.string.explore, R.string.forecast, R.string.almanac, R.string.mine)
+    val icons = listOf(Symbol.HOME, Symbol.EXPLORE, Symbol.SUN, Symbol.CALENDAR, Symbol.WIDGETS)
     BoxWithConstraints(Modifier.safeDrawingPadding()) {
         val wide = maxWidth >= 660.dp
         Row(Modifier.fillMaxSize()) {
@@ -157,6 +157,7 @@ private fun Studio(data: Library, request: Int, finish: () -> Unit, submit: (Int
                         Modifier.fillMaxWidth().heightIn(min = 62.dp),
                         verticalAlignment = Align.CenterVertically,
                     ) {
+                        if(tab==5) IconButton({tab=0}) { Glyph(Symbol.BACK,stringResource(R.string.home)) }
                         if (tab == 0) {
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
@@ -178,11 +179,11 @@ private fun Studio(data: Library, request: Int, finish: () -> Unit, submit: (Int
                     }
                     destinationState.SaveableStateProvider(tab) {
                         when (tab) {
-                            0 -> Home(data, edit) { tab = 1 }
+                            0 -> Home(data, edit, { tab=2 }, { tab=3 }) { tab = 1 }
                             1 -> Explore(data, edit)
-                            2 -> MyWidgets(data, edit)
-                            4 -> Almanac()
-                            3 -> WeatherScreen()
+                            4 -> MyWidgets(data, edit)
+                            3 -> Almanac()
+                            2 -> WeatherScreen()
                             else -> Preferences(data)
                         }
                     }

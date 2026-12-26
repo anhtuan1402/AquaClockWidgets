@@ -406,4 +406,13 @@
     <string name="module_hours">Forecast hours</string>
     <string name="module_add">Add section</string>
     <string name="module_shown">Visible at this size</string>
+    <string name="discover">Discover</string>
+    <string name="quick_day">Vietnam today</string>
+    <string name="compact_filter">Compact</string>
+    <string name="dense_filter">Dashboard</string>
+    <string name="clear_filter">Transparent</string>
+    <string name="warm_filter">Warm</string>
+    <string name="cool_filter">Cool</string>
+    <string name="glass_filter">Glass</string>
+    <string name="recent">Recently saved</string>
 </resources>

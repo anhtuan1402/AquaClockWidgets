@@ -405,4 +405,13 @@
     <string name="module_hours">Số giờ dự báo</string>
     <string name="module_add">Thêm mục</string>
     <string name="module_shown">Hiện ở kích thước này</string>
+    <string name="discover">Khám phá</string>
+    <string name="quick_day">Hôm nay ở Việt Nam</string>
+    <string name="compact_filter">Gọn</string>
+    <string name="dense_filter">Nhiều thông tin</string>
+    <string name="clear_filter">Trong suốt</string>
+    <string name="warm_filter">Ấm</string>
+    <string name="cool_filter">Lạnh</string>
+    <string name="glass_filter">Kính</string>
+    <string name="recent">Mới lưu</string>
 </resources>
