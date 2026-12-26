@@ -298,6 +298,8 @@ class ClockProvider : AppWidgetProvider() {
         dispatch(context) {
             val ids = intent.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS)
             val id = intent.widgetId()
+            if(intent.action==Intent.ACTION_TIME_CHANGED || intent.action==Intent.ACTION_TIMEZONE_CHANGED) realignDay()
+            if(intent.action==REFRESH && owns(id)) read().installed[id]?.panel?.takeIf { it.usesWeather }?.let { requestUpdate(it.city) }
             val targets =
                 when (intent.action) {
                     MONTH_ACTION -> {

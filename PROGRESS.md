@@ -152,3 +152,5 @@ launcher, visual approval and power measurements remain open. See HANDOFF.md.
 - Phase 41 — Add reorderable panel sections, custom colors, row sizing and independent locations. Source checks passed. Rendering remains constrained by launcher size. Confirm editor usability on devices.
 
 - Phase 42 — Surface the daily summary, reorganize navigation and add discovery filters. Source contract checks passed. Check small-screen navigation and category ordering on Android.
+
+- Phase 43 — Schedule shared weather refresh and independent offline day transitions. Source checks passed. Scheduling is inexact and real power and Doze tests are pending.

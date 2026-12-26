@@ -85,7 +85,7 @@ class WeatherStore(private val app:AquaApp,private val provider:WeatherSource=Me
             if(!prefs.enabled) return@withLock
             val now=Instant.now().epochSecond
             val age=now-(cached(p.id)?.fetched ?: 0L)
-            if(age in 0L until (if(manual) 30L else prefs.refresh*60L)) return@withLock
+            if(age in 0L until (if(manual) 30L else (prefs.refresh*60L-90L).coerceAtLeast(30L))) return@withLock
             if(disk.getLong("retry",0)>now) throw WeatherHttp(429)
             val f=try { provider.load(p) } catch(e:WeatherHttp) {
                 if(e.status==429 && settings.value.enabled) disk.edit().putLong("retry",now+3600).apply()

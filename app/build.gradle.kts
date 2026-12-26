@@ -31,6 +31,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.work)
     implementation(libs.core)
     implementation(libs.activity)
     implementation(libs.appcompat)

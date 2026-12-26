@@ -141,3 +141,12 @@ implicit cloud backups. No account, network, analytics or broad storage access.
 
 ## Panel extension
 Panel is optional in version 2 JSON. Its ordered modules and presentation preferences belong to one widget. The empty default preserves legacy display and byte layout. Shared provider data, user-entered notes and city details live separately from portable configs. Hosts must never do network IO while rendering. TextClock owns time and only static supporting information may be rasterized.
+
+## Scheduling
+Unique AndroidX WorkManager jobs coalesce eligible cities and require a
+connected network. Manual mode stops the periodic requests. Fetching is
+serialized, skips recent cache entries, and backs off after HTTP 429.
+Local day changes use a separate offline, inexact job aligned to UTC+7.
+Platform battery policy may delay either job. The app does not hold a
+wake lock, request alarm privileges, or continuously track position.
+The WorkManager library contributes its own scheduler manifest entries.

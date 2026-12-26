@@ -17,6 +17,7 @@ import kotlinx.coroutines.sync.Mutex
 class AquaApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        observeSchedules()
         scope.launch {
             try {
                 val cutoff = System.currentTimeMillis() - 3600000L
