@@ -51,7 +51,7 @@ private fun Favorite(face: Face, data: Library) {
 @Composable
 private fun Tile(face: Face, data: Library, edit: EditClock, modifier: Modifier = Modifier) {
     val c = remember(face, data.settings) { face.defaults(data.settings) }
-    val type = stringResource(if (face.analog) R.string.analog else R.string.digital)
+    val type = stringResource(when(face.group){ Collection.SKY -> R.string.forecast; Collection.DATES -> R.string.almanac; Collection.SMART -> R.string.smart_group; else -> if(face.analog) R.string.analog else R.string.digital })
     val title = stringResource(face.name)
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -71,8 +71,9 @@ private fun Tile(face: Face, data: Library, edit: EditClock, modifier: Modifier 
                 )) {
                     ClockPreview(
                         c,
-                        if (face.analog) Box(144, 144) else Box(148, 112),
+                        if (face.panelSpec!=null) Box(296, if(c.panel.parts.size>=4 || Module.MONTH in c.panel.parts) 296 else 168) else if (face.analog) Box(144, 144) else Box(148, 112),
                         Modifier.fillMaxWidth().height((maxWidth * .95f).coerceIn(112.dp, 200.dp)),
+                        exact = face.panelSpec!=null,
                     )
                 }
                 Text(
@@ -108,7 +109,7 @@ private fun Shelf(list: List<Face>, data: Library, edit: EditClock) {
 
 @Composable
 fun Home(data: Library, edit: EditClock, explore: () -> Unit) {
-    val featured = remember { NumeralFaces.all + DigitalDrop.featured.take(3) }
+    val featured = remember { listOf(Catalog["smart_today"],Catalog["smart_liquid"]) + NumeralFaces.all + DigitalDrop.featured.take(2) }
     val pager = rememberPagerState { featured.size }
     val active = featured[pager.currentPage]
     val groups =
@@ -130,13 +131,14 @@ fun Home(data: Library, edit: EditClock, explore: () -> Unit) {
             R.string.group_numerals,
             R.string.forecast,
             R.string.almanac,
+            R.string.smart_group,
         )
     LazyColumn(
         contentPadding = PaddingValues(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
         item {
-            Heading(R.string.digital) {
+            Heading(if(active.panelSpec!=null) R.string.smart_group else R.string.digital) {
                 Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     featured.indices.forEach { i ->
                         val width by animateDpAsState(if (pager.currentPage == i) 20.dp else 6.dp,
@@ -163,7 +165,7 @@ fun Home(data: Library, edit: EditClock, explore: () -> Unit) {
                     contentAlignment = Align.Center,
                 ) {
                     val square = face.id in listOf("duet", "cascade", "summit", "vapour")
-                    ClockPreview(c, if (square) Box(168, 168) else Box(296, 128),
+                    ClockPreview(c, if (square) Box(168, 168) else if(face.panelSpec!=null) Box(296, 216) else Box(296, 128),
                         Modifier.fillMaxSize().widthIn(max = 440.dp), exact = true)
                 }
             }
@@ -264,6 +266,7 @@ fun Explore(data: Library, edit: EditClock) {
             R.string.group_numerals,
             R.string.forecast,
             R.string.almanac,
+            R.string.smart_group,
         )
     val list =
         remember { NumeralFaces.all + DigitalDrop.featured + Catalog.all.filterNot { it.isDrop || it.group == Collection.NUMERALS }.sortedBy { it.analog } }.filter { face ->

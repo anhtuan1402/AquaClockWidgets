@@ -146,3 +146,5 @@ launcher, visual approval and power measurements remain open. See HANDOFF.md.
 - Phase 38 — Render 24 forecast layouts with responsive cache-only panels. Source checks passed. Forecast visual and launcher transfer checks remain open.
 
 - Phase 39 — Add 16 calendar faces with date grid, moon and per-widget month actions. Source checks passed. Android controls need on-device navigation tests.
+
+- Phase 40 — Combine live system time with 24 smart layouts across 140 catalog entries. Source checks passed. Compact layouts use a subset of modules. Verify time and lunar day transitions separately.

@@ -109,7 +109,7 @@ fun Editor(
             if (id > 0) context.manager.getAppWidgetOptions(id).sizes().firstOrNull() else null
         }
     var selected by rememberSaveable {
-        mutableIntStateOf(if (actual != null) 8 else if (face.analog || face.id in listOf("summit", "vapour")) 2 else 5)
+        mutableIntStateOf(if (actual != null) 8 else if (Module.MONTH in c.panel.parts || c.panel.parts.size>=4) 6 else if (face.analog || face.id in listOf("summit", "vapour")) 2 else 5)
     }
     var width by rememberSaveable { mutableIntStateOf(260) }
     var height by rememberSaveable { mutableIntStateOf(128) }

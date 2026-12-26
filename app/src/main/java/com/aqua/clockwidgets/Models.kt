@@ -73,6 +73,7 @@ enum class Collection {
     NUMERALS,
     SKY,
     DATES,
+    SMART,
 }
 
 @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
