@@ -86,11 +86,19 @@ access or recurring work. Next: visual style chooser, foreground desk display,
 and normal CI (no emulator). Keep main untouched.
 
 ## Phase 29 — numeral editor and desk
-Home → Numerals or open any digital face → Style. Select a sample, adjust
+Home → Digit styles or open any digital face → Style. Select a sample, adjust
 digit height, opacity, tracking and hour padding. The editor preview is
 the live widget. Desk uses original paths for four styles (hours/minutes).
-It deliberately has its own backdrop. Print uses the system serif.
+Clear widgets use a demo wallpaper in Desk. Print uses the system serif.
 Do not promise exact outline, interlocking strokes or gradients on a
 launcher. Check system font fallbacks, TextClock spans through RemoteViews,
 the minute rollover, time zones, resizing, and large text on physical devices.
 Do not enable GitHub emulator jobs. Check the latest CI before continuing.
+
+## Phase 30 — switch in place
+Tap the style name in Desk to cycle the four original numeral designs on
+the same background. Return to the editor to apply or undo. Artwork is
+cached independently of the digits. Updated spacing around 1 after
+checking 17:25, 7:18, 13:23 and 9:10 as a vector proof. HostTest now
+checks format spans and time zone after parcel transfer. Run this test
+on Android hardware separately. The proof is not an Android screenshot.

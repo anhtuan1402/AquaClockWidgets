@@ -266,5 +266,6 @@
     <string name="digit_height">Chiều cao số (%)</string>
     <string name="digit_opacity">Độ đậm màu số (%)</string>
     <string name="digit_zero">Thêm số 0 trước giờ</string>
-    <string name="digit_note">Khung trên hiển thị widget. Đồng hồ để bàn dùng số vẽ riêng cho bốn kiểu trình diễn và chỉ hiện giờ, phút.</string>
+    <string name="next_digits">Chuyển sang %1$s</string>
+    <string name="digit_note">Khung trên hiển thị widget màn hình chính. Trong Đồng hồ để bàn, chạm tên kiểu để chuyển giữa bốn kiểu số vẽ riêng, chỉ hiện giờ và phút.</string>
 </resources>

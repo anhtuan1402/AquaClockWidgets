@@ -1,6 +1,9 @@
 package com.aqua.clockwidgets
 
 import android.os.Parcel
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.text.style.ScaleXSpan
 import android.widget.FrameLayout
 import android.widget.TextClock
 import androidx.test.platform.app.InstrumentationRegistry
@@ -58,6 +61,44 @@ class HostTest {
             val words = Config("words", format = Format.H24, date = false, weekday = false)
             assertTrue(patterns(words, Box(68, 68)).contains("HH:mm"))
             assertTrue(patterns(words, Box(144, 144)).containsAll(listOf("HH", "mm")))
+        }
+    }
+
+    @Test
+    fun numeralSpansSurviveWidgetTransfer() {
+        val inst = InstrumentationRegistry.getInstrumentation()
+        val context = inst.targetContext
+        for (style in listOf(DigitStyle.LINK, DigitStyle.TOWER, DigitStyle.ECHO, DigitStyle.MIST, DigitStyle.PRINT)) {
+            val config = Catalog["splice"].defaults().withDigits(style)
+                .copy(leadingZero = false, format = Format.H24, zone = "Asia/Ho_Chi_Minh")
+            val parcel = Parcel.obtain()
+            val remote = try {
+                Renderer(context, config, Box(296, 144)).render().writeToParcel(parcel, 0)
+                parcel.setDataPosition(0)
+                android.widget.RemoteViews.CREATOR.createFromParcel(parcel)
+            } finally {
+                parcel.recycle()
+            }
+            inst.runOnMainSync {
+                val root = remote.apply(context, FrameLayout(context))
+                remote.reapply(context, root)
+                val layers = root.findViewById<FrameLayout>(R.id.layers)
+                assertEquals(if (style == DigitStyle.ECHO) 2 else 1, layers.childCount)
+                for (i in 0 until layers.childCount) {
+                    val clock = layers.getChildAt(i) as TextClock
+                    assertEquals(config.zone, clock.timeZone)
+                    for (pattern in listOf(clock.format12Hour, clock.format24Hour)) {
+                        assertEquals("H:mm", pattern.toString())
+                        val spec = pattern as Spanned
+                        val span = spec.getSpans(0, spec.length, ScaleXSpan::class.java).single()
+                        assertEquals(100f / config.digitHeight, span.scaleX, .001f)
+                        if (style == DigitStyle.LINK) {
+                            val color = spec.getSpans(2, 4, ForegroundColorSpan::class.java).single()
+                            assertEquals(config.accent, color.foregroundColor)
+                        }
+                    }
+                }
+            }
         }
     }
 

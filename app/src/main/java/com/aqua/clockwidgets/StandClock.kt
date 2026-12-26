@@ -7,8 +7,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlin.math.sqrt
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -57,7 +65,10 @@ private class StandClock(context: Context) : TextClock(context) {
         val echo = c.digitStyle == DigitStyle.ECHO
         val mist = c.digitStyle == DigitStyle.MIST
         val advance = (if (link) 60f else 81f) + c.tracking * .85f
-        val total = (stamp.length - 1) * advance + 37f
+        // The 1 ends at x=35. Tighten its right side bearing, letting the
+        // next rounded stroke join it while keeping the colon separate.
+        val trim = if (link) 14f else 17f
+        val total = (stamp.length - 1) * advance + 37f - trim * stamp.count { it.digitToIntOrNull() == 1 }
         val sy = min(height / 136f, width / (total + 20f) * c.digitHeight / 100f)
         val sx = min(width / (total + 20f), sy * 100 / c.digitHeight)
         if (sx <= 0f || sy <= 0f) return
@@ -110,27 +121,56 @@ private class StandClock(context: Context) : TextClock(context) {
                     drawPath(duct[digit], brush)
                 }
             }
-            x += advance * sx
+            x += (advance - if (digit == 1) trim else 0f) * sx
             index++
         }
     }
 }
 
 @Composable
-fun NumeralStand(c: Config, close: () -> Unit) {
-    val effective = LocalContext.current.resolve(c)
-    val warm = c.digitStyle == DigitStyle.MIST
+fun NumeralStand(c: Config, change: (Config) -> Unit, close: () -> Unit) {
+    val context = LocalContext.current
+    val effective = context.resolve(c)
+    val face = Catalog[c.face]
+    val clear = c.surface == SurfaceMode.CLEAR
     val light = ColorUtils.calculateLuminance(effective.ink) < .175
-    val base = if (light) androidx.compose.ui.graphics.Color(0xfff6f6fc) else androidx.compose.ui.graphics.Color.Black
-    Column(Modifier.fillMaxSize().background(base)
-        .then(if (light || c.digitStyle == DigitStyle.LINK) Modifier else Modifier.previewBackdrop(Catalog[c.face], warm))
-        .safeDrawingPadding().padding(horizontal = 16.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            FilledTonalButton(onClick = close) { Text(stringResource(R.string.close)) }
+    val base = if (light && clear) androidx.compose.ui.graphics.Color(0xfff6f6fc)
+        else androidx.compose.ui.graphics.Color(effective.bg)
+    val backdrop = if (clear && !light) Modifier.previewBackdrop(face, face.id == "vapour") else Modifier
+    BoxWithConstraints(Modifier.fillMaxSize().background(base).then(backdrop)) {
+        // Keep the same surface through style changes, including user photos.
+        val width = constraints.maxWidth.coerceAtLeast(1)
+        val height = constraints.maxHeight.coerceAtLeast(1)
+        val surface = effective.copy(radius = 0, shadow = false, border = 0,
+            digitStyle = DigitStyle.ORIGINAL, digitHeight = 100, digitOpacity = 100)
+        val image by produceState<Bitmap?>(null, surface, width, height) {
+            value = withContext(Dispatchers.Default) {
+                val ratio = min(1f, sqrt(480000f / width / height))
+                Artwork.background(context, surface, (width * ratio).toInt().coerceAtLeast(1),
+                    (height * ratio).toInt().coerceAtLeast(1), context.resources.displayMetrics.density * ratio)
+            }
         }
-        AndroidView(factory = { StandClock(it) }, modifier = Modifier.fillMaxWidth().weight(1f)) {
-            it.bind(effective)
+        image?.let {
+            Image(it.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.FillBounds)
         }
-        Spacer(Modifier.height(44.dp))
+        Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 16.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                val styles = listOf(DigitStyle.LINK, DigitStyle.TOWER, DigitStyle.ECHO, DigitStyle.MIST)
+                val labels = names(R.string.digit_link, R.string.digit_tower, R.string.digit_echo, R.string.digit_mist)
+                val index = styles.indexOf(c.digitStyle)
+                val next = (index + 1) % styles.size
+                val action = stringResource(R.string.next_digits, labels[next])
+                FilledTonalButton(onClick = { change(c.withDigits(styles[next])) },
+                    modifier = Modifier.semantics { contentDescription = action }) {
+                    Text(labels[index])
+                }
+                FilledTonalButton(onClick = close) { Text(stringResource(R.string.close)) }
+            }
+            AndroidView(factory = { StandClock(it) }, modifier = Modifier.fillMaxWidth().weight(1f)) {
+                it.bind(effective)
+            }
+            Spacer(Modifier.height(44.dp))
+        }
     }
 }

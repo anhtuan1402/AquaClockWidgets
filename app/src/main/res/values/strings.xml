@@ -267,5 +267,6 @@
     <string name="digit_height">Digit height (%)</string>
     <string name="digit_opacity">Digit opacity (%)</string>
     <string name="digit_zero">Leading zero for hours</string>
-    <string name="digit_note">The preview shows the widget. Desk clock uses hand-drawn digits for the four display styles and shows hours and minutes only.</string>
+    <string name="next_digits">Switch to %1$s</string>
+    <string name="digit_note">Preview shows the home screen widget. In Desk clock, tap the style name to cycle through four hand-drawn styles with hours and minutes.</string>
 </resources>

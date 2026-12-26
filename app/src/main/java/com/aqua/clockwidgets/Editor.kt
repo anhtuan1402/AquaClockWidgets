@@ -171,7 +171,7 @@ fun Editor(
     if (desk) {
         androidx.activity.compose.BackHandler { desk = false }
         if (c.hasLettering && c.digitStyle != DigitStyle.PRINT) {
-            NumeralStand(c) { desk = false }
+            NumeralStand(c, ::change) { desk = false }
             return
         }
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)) {
