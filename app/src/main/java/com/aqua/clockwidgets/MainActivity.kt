@@ -135,8 +135,8 @@ private fun Studio(data: Library, request: Int, finish: () -> Unit, submit: (Int
         }
         return
     }
-    val titles = names(R.string.home, R.string.explore, R.string.mine, R.string.settings, R.string.almanac)
-    val icons = listOf(Symbol.HOME, Symbol.EXPLORE, Symbol.WIDGETS, Symbol.SETTINGS, Symbol.CALENDAR)
+    val titles = names(R.string.home, R.string.explore, R.string.mine, R.string.forecast, R.string.almanac)
+    val icons = listOf(Symbol.HOME, Symbol.EXPLORE, Symbol.WIDGETS, Symbol.SUN, Symbol.CALENDAR)
     BoxWithConstraints(Modifier.safeDrawingPadding()) {
         val wide = maxWidth >= 660.dp
         Row(Modifier.fillMaxSize()) {
@@ -167,13 +167,14 @@ private fun Studio(data: Library, request: Int, finish: () -> Unit, submit: (Int
                             Spacer(Modifier.width(10.dp))
                         }
                         Text(
-                            if (tab == 0) stringResource(R.string.app_name) else titles[tab],
+                            if (tab == 0) stringResource(R.string.app_name) else if (tab==5) stringResource(R.string.settings) else titles[tab],
                             Modifier.weight(1f),
                             fontWeight = FontWeight.Bold,
                             fontSize = 25.sp,
                             letterSpacing = (-.65).sp,
                         )
                         if (tab == 0) IconButton({ tab = 1 }) { Glyph(Symbol.EXPLORE, titles[1]) }
+                        if(tab!=5) IconButton({tab=5}) { Glyph(Symbol.SETTINGS,stringResource(R.string.settings)) }
                     }
                     destinationState.SaveableStateProvider(tab) {
                         when (tab) {
@@ -181,6 +182,7 @@ private fun Studio(data: Library, request: Int, finish: () -> Unit, submit: (Int
                             1 -> Explore(data, edit)
                             2 -> MyWidgets(data, edit)
                             4 -> Almanac()
+                            3 -> WeatherScreen()
                             else -> Preferences(data)
                         }
                     }

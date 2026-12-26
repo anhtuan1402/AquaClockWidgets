@@ -72,7 +72,7 @@
     <string name="timezone">Time zone</string>
     <string name="search_zone">Search cities or zones</string>
     <string name="privacy">Privacy</string>
-    <string name="privacy_body">Your designs and selected images are stored locally. Aqua has no internet permission, ads, analytics or account. Android may back up preferences and designs. You choose where exported files go.</string>
+    <string name="privacy_body">Designs and notes remain local. Optional weather sends city queries or approximate coordinates to Open-Meteo. No account, ads or analytics. Android may back up preferences and designs. Disable weather to erase its saved places and cache.</string>
     <string name="licenses">Open-source licenses</string>
     <string name="license_body">AndroidX, Jetpack Compose, Kotlin, kotlinx.coroutines and kotlinx.serialization are distributed under Apache License 2.0. View the license text below.</string>
     <string name="about">About Aqua</string>

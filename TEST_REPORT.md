@@ -349,3 +349,5 @@ zone, midnight, 12/24 hour changes and launcher-specific sizing.
 - Phase 34 — Add opt-in weather provider, bounded response parser and private multi-city cache. Source contracts updated for internet and optional approximate location. Live API and commercial use unverified.
 
 - Phase 35 — Build selectable hourly charts, local timestamps and daily detail ranges. Source checks passed. Weather screen integration follows.
+
+- Phase 36 — Integrate bilingual weather dashboard, ten sky palettes and optional city lookup. Source checks passed. Weather is opt-in and device testing is pending.

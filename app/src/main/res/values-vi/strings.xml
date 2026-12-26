@@ -72,7 +72,7 @@
     <string name="timezone">Múi giờ</string>
     <string name="search_zone">Tìm thành phố hoặc múi giờ</string>
     <string name="privacy">Quyền riêng tư</string>
-    <string name="privacy_body">Mẫu và ảnh đã chọn được lưu cục bộ. Aqua không có quyền Internet, quảng cáo, phân tích hay tài khoản. Android có thể sao lưu cài đặt và mẫu. Bạn chọn nơi lưu tệp xuất.</string>
+    <string name="privacy_body">Mẫu và ghi chú lưu trên máy. Khi bật thời tiết, tên thành phố hoặc tọa độ gần đúng được gửi tới Open-Meteo. Không tài khoản, quảng cáo hay phân tích. Android có thể sao lưu tùy chọn và mẫu. Tắt thời tiết để xóa địa điểm và dữ liệu dự báo.</string>
     <string name="licenses">Giấy phép mã nguồn mở</string>
     <string name="license_body">AndroidX, Jetpack Compose, Kotlin, kotlinx.coroutines và kotlinx.serialization được phân phối theo giấy phép Apache 2.0. Xem nội dung giấy phép bên dưới.</string>
     <string name="about">Giới thiệu Aqua</string>
