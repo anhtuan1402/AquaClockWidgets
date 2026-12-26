@@ -129,3 +129,5 @@ path styles are for Desk. The home screen uses live TextClock approximations.
 - Phase 35 — Build selectable hourly charts, local timestamps and daily detail ranges. Source checks passed. Weather screen integration follows.
 
 - Phase 36 — Integrate bilingual weather dashboard, ten sky palettes and optional city lookup. Source checks passed. Weather is opt-in and device testing is pending.
+
+- Phase 37 — Draw four original icon treatments for WMO conditions and night variants. Calendar CI 51983474152 passed. Day and night artwork requires visual review.

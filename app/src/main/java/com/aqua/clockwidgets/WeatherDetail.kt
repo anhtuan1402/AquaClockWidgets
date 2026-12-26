@@ -162,8 +162,3 @@ fun ForecastDetail(f:Forecast,s:WeatherPrefs,now:Long) {
             "PM10" to air.coarse.unit(" µg/m³"),"O₃" to air.ozone.unit(" µg/m³")))
     }
 }
-
-@Composable
-fun WeatherGlyph(code:Int?,day:Boolean,family:Int,dpSize:Int) {
-    Text(skyLabel(code,localLanguage().language=="vi",!day),style=MaterialTheme.typography.labelSmall)
-}
