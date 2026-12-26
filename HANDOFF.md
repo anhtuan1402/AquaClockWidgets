@@ -1,0 +1,33 @@
+# Resume Aqua Clock Widgets from another account
+
+Repository: https://github.com/anhtuan1402/AquaClockWidgets
+Working branch: production-hardening. Never merge main without owner approval.
+
+## Resume prompt
+Read AGENTS.md, this file, ROADMAP.md, PROGRESS.md, TEST_REPORT.md and
+docs/design/aqua-studio.md. Inspect the exact remote branch head and git status.
+Continue implementation from the latest checkpoint, not from scratch.
+Push a separate commit after each phase, preserving existing widget IDs,
+DataStore schema and original assets; do not force-push. Verify each actual
+test result; leave untested device gates open. Keep Android 11–17, EN/VI,
+offline operation, no ticking services, no production signing or Play upload.
+If CI fails, inspect logs and fix the actual error.
+
+## Latest checkpoint
+Phase 18: Aqua Studio design system and research direction implemented.
+Next: Phase 19 editorial Home/Explore/My Widgets/Settings; then Phase 20
+expand to 60–80 original faces, Phase 21 editor, Phase 22 motion/haptic,
+Phase 23 visual QA, Phase 24 build verification. See git log for exact
+commits. This document is updated after checkpoints.
+Previous Phase 11–17 build passed (run 51969741704, 19 JVM tests).
+That does not certify the redesigned branch. No new design device QA yet.
+
+## Reproducible verification
+JDK 25, Gradle wrapper 9.6.0, Android SDK 37.2, min SDK 30, target 37.
+Run python tools/check_source_contracts.py; git diff --check;
+./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+:app:assembleDebugAndroidTest :app:assembleRelease :app:bundleRelease
+:app:lintRelease (on one command line). CI workflow hardening-ci.yml.
+Run connectedDebugAndroidTest on Android hosts and inspect real launcher
+screenshots; do not confuse compiled test APK with executed instrumentation.
+Cloud local environment may lack SDK/network; use GitHub Actions.
