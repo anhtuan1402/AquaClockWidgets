@@ -38,6 +38,17 @@ Working branch: `production-hardening`; main remains untouched.
 - Added tests for portable preferences, resize/no mutation and dynamic color
   resolution. No JVM, instrumentation or UI tests were executed here.
 
+## Phase 14 — performance checkpoint (NOT COMPLETE)
+
+- Separate bounded rendering and inflation dispatchers; canceled/outdated
+  preview results cannot be reused by a new configuration. Recycled hosts are
+  detached/reset, and render errors get a localized fallback message.
+- Background photos decode at an appropriate sampled resolution when possible.
+- Added reproducible ADB scroll collector and a physical-device performance/
+  idle-power test plan. Python script syntax and --help passed.
+- No release/physical performance measurements: source-level optimizations
+  require measurement before any speed or battery claim.
+
 ## Current verification environment
 
 Cloud Linux, JDK 21.0.13.1; no Android SDK, adb, emulator/KVM, or cached Gradle

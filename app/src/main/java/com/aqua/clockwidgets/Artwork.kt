@@ -65,6 +65,21 @@ object Artwork {
             }
         }
 
+    private fun decodePhoto(file: File, width: Int, height: Int): Bitmap? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.path, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        var sample = 1
+        // Photos are center-cropped, so retain enough pixels in both dimensions.
+        while (bounds.outWidth / (sample * 2) >= width &&
+            bounds.outHeight / (sample * 2) >= height
+        ) sample *= 2
+        return BitmapFactory.decodeFile(
+            file.path,
+            BitmapFactory.Options().apply { inSampleSize = sample },
+        )
+    }
+
     fun background(context: Context, c: Config, w: Int, h: Int, dp: Float): Bitmap =
         layer(
             "bg/${c.face}/${c.bg}/${c.ink}/${c.accent}/${c.end}/${c.surface}/${c.photo}/${c.radius}/${c.border}/${c.shadow}/${c.date||c.weekday}/$dp",
@@ -98,7 +113,7 @@ object Artwork {
                 clipPath(clip)
                 if (c.surface == SurfaceMode.PHOTO && c.photo != null) {
                     val file = File(context.filesDir, "photos/" + c.photo)
-                    BitmapFactory.decodeFile(file.path)?.let { photo ->
+                    decodePhoto(file, w, h)?.let { photo ->
                         val scale = max(w.toFloat() / photo.width, h.toFloat() / photo.height)
                         val x = (w - photo.width * scale) / 2
                         val y = (h - photo.height * scale) / 2

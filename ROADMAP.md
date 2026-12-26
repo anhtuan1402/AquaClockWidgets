@@ -98,6 +98,7 @@ unverified release requirements remain open.
 13. [ ] Align editor availability with effective renderer capabilities and test transfers.
     **In progress:** shared capability gates and state fixes implemented; editor/launcher regression execution pending.
 14. [ ] Profile release scroll, memory and battery on comparable hardware; optimize.
+    **In progress:** bounded preview work, stale-preview fixes and sampled photo decoding; benchmark execution pending.
 15. [ ] Verify Android 11–17 and representative OEM launchers and widget lifecycle.
 16. [ ] Complete accessibility, privacy, security and regression validation.
 17. [ ] Verify release artifacts, current Play requirements and internal test readiness.

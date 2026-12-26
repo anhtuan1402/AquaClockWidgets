@@ -195,3 +195,13 @@ Added JVM and instrumentation regression definitions for these changes. They
 have not run. Verify manual controls with an Android 12+ preset imported on
 API 30, all supported size transitions, undo/redo, actual launcher alignment
 and both locales on device before marking Phase 13 complete.
+
+## Phase 14 performance checkpoint (source only)
+
+Bounded preview rendering concurrency, removed stale results across preview
+inputs/reused items, added safe preview failure handling and sampled background
+photo decoding. Added `tools/benchmark_scroll.py` and
+[the hardware verification plan](docs/qa/phase14-performance.md).
+`python -m py_compile tools/benchmark_scroll.py` and
+`python tools/benchmark_scroll.py --help` passed. No ADB session, benchmark,
+physical power measurement or comparison against a release baseline ran.
