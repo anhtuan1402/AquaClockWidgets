@@ -80,7 +80,7 @@ Working branch: `production-hardening`; main remains untouched.
   new apps/updates; existing source targets 37. Retained SDK settings.
 - Prepared release-gate matrix, EN/VI store copy, artifact and publisher checklist.
 - Added a build workflow intended to compile/test/lint the branch and upload
-  unsigned release outputs with checksums. Actual run results must be verified.
+  unsigned release outputs with checksums. First CI run (51969592884) passed static source checks but failed because sdkmanager was not on PATH; added SDK discovery and checksum-verified bootstrap. Recheck the next run.
 - Production readiness is blocked by build, physical/device, accessibility,
   power, privacy publisher information, secure owner signing and Play testing.
 

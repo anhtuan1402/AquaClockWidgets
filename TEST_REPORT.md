@@ -232,3 +232,12 @@ target 37 exceeds the reviewed API 36 submission floor. Added a CI workflow
 for build, JVM tests, lint and release artifact checksums. No new APK/AAB,
 mapping, checksum or CI success is claimed until a workflow actually runs.
 No signing, Play Console action or publication occurred.
+
+### CI run 1
+
+[Run 51969592884](https://github.com/anhtuan1402/AquaClockWidgets/actions/runs/51969592884)
+on commit a6ffa78ea811c647560bcbbb46f46bcee05c758f: static source checks
+passed; SDK setup failed with `sdkmanager: command not found` (exit 127).
+Gradle steps were skipped, no outputs. The next checkpoint adds SDK-bin
+discovery and a SHA-256 verified official command-line tools bootstrap,
+retaining the required stable platform. Recheck the next run.
