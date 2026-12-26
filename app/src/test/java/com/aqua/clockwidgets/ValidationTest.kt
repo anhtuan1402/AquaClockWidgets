@@ -47,8 +47,8 @@ class ValidationTest {
         }
         val restored = Codec.decode(Codec.encode(lib))
         assertEquals(lib, restored)
-        assertEquals(39, restored.delete(setOf(17)).installed.size)
-        assertEquals(40, restored.presets.size)
+        assertEquals(Catalog.all.size - 1, restored.delete(setOf(17)).installed.size)
+        assertEquals(Catalog.all.size, restored.presets.size)
     }
 
     @Test

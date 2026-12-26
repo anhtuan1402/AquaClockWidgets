@@ -37,3 +37,7 @@ Run python tools/check_source_contracts.py; git diff --check;
 Run connectedDebugAndroidTest on Android hosts and inspect real launcher
 screenshots; do not confuse compiled test APK with executed instrumentation.
 Cloud local environment may lack SDK/network; use GitHub Actions.
+
+Redesign CI first run: https://github.com/anhtuan1402/AquaClockWidgets/actions/runs/51971966749
+20 JVM tests, one failed due to obsolete catalog-size assertions in
+ValidationTest. Corrected to use Catalog.all.size; verify the subsequent run.

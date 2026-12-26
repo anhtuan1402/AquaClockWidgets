@@ -277,3 +277,10 @@ emulator workflow captures actual host sheets and a Home screenshot when KVM
 is available; otherwise it records NOT TESTED. Await CI run on the latest
 source commit. Never present compiled or generated mockups as real device
 evidence. See docs/qa/studio-visual.md.
+
+Redesign CI run 51971966749: Android compilation reached JVM test execution,
+20 tests ran, 19 passed and ValidationTest.dataPreservesMultipleZones failed
+at line 50 because the assertion still assumed 40 catalog entries. The
+round-trip equality assertion immediately before it passed. Corrected
+counts to track Catalog.all.size; rerun required. No new device screenshots
+or verified release artifacts from this failed run.
