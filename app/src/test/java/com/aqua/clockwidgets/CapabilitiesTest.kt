@@ -6,7 +6,7 @@ import org.junit.Test
 class CapabilitiesTest {
     @Test
     fun catalogCapabilitiesAcrossApiAndSize() {
-        assertEquals(100, Catalog.all.size)
+        assertEquals(116, Catalog.all.size)
         val sizes = commonSizes.map(::sizeFor) + listOf(Box(24, 24), Box(320, 48), Box(130, 260))
         for (face in Catalog.all) for (size in sizes) for (api in 30..37) {
             val config = face.defaults().copy(seconds = true, dynamic = true, battery = true)

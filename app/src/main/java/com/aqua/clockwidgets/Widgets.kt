@@ -18,6 +18,7 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.withLock
 
 private const val REFRESH = "com.aqua.clockwidgets.REFRESH"
+internal const val MONTH_ACTION = "com.aqua.clockwidgets.MONTH"
 private const val TTL = 3600000L
 val Context.manager
     get() = AppWidgetManager.getInstance(this)
@@ -121,7 +122,7 @@ private fun AquaApp.publish(id: Int, c: Config): Boolean {
         val options = manager.getAppWidgetOptions(id)
         val responsive = options.responsiveSizes()
         val sizes = responsive.ifEmpty { options.sizes() }
-        fun render(b: Box) = Renderer(this, c, b, sizes.size).render(tap)
+        fun render(b: Box) = Renderer(this, c, b, sizes.size,widgetId=id).render(tap)
         val rv =
             when {
                 sizes.size == 1 -> render(sizes.first())
@@ -299,6 +300,19 @@ class ClockProvider : AppWidgetProvider() {
             val id = intent.widgetId()
             val targets =
                 when (intent.action) {
+                    MONTH_ACTION -> {
+                        if(!owns(id)) return@dispatch
+                        val delta=(intent.data?.lastPathSegment?.toIntOrNull() ?: return@dispatch)-1
+                        if(delta !in -1..1) return@dispatch
+                        edit { lib ->
+                            val config=lib.installed[id] ?: return@edit lib
+                            val panel=config.panel
+                            if(Module.MONTH !in panel.parts) return@edit lib
+                            val offset=if(delta==0) 0 else (panel.monthOffset+delta).coerceIn(-120,120)
+                            lib.put(id,config.copy(panel=panel.copy(monthOffset=offset)))
+                        }
+                        intArrayOf(id)
+                    }
                     AppWidgetManager.ACTION_APPWIDGET_DELETED -> {
                         edit { it.delete(setOf(id)) }
                         return@dispatch

@@ -42,6 +42,7 @@ class Renderer(
     box: Box,
     private val variants: Int = 1,
     private val desk: Boolean = false,
+    private val widgetId:Int=0,
 ) {
     private val c = context.resolve(config)
     private val face = Catalog[c.face]
@@ -129,6 +130,19 @@ class Renderer(
                     4.72f,true,ClockTime.pattern(c.format,true,false,false),align=c.align)
             }
         } else if (face.analog) analog() else digital()
+        cells.firstOrNull { it.part==Module.MONTH && it.w>=156 && it.h>=174 }?.let { cell ->
+            if(widgetId>0) {
+                val row=RemoteViews(pkg,R.layout.month_actions)
+                row.setViewPadding(R.id.month_actions,px(cell.x),px(cell.y),px(w-cell.x-cell.w),0)
+                listOf(R.id.month_prev,R.id.month_reset,R.id.month_next).forEachIndexed { i,id ->
+                    val intent=android.content.Intent(context,ClockProvider::class.java).widgetId(widgetId)
+                        .setAction(MONTH_ACTION).setData(android.net.Uri.parse("aqua://month/$widgetId/$i"))
+                    row.setOnClickPendingIntent(id,PendingIntent.getBroadcast(context,widgetId,intent,
+                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+                }
+                root.addView(R.id.layers,row)
+            }
+        }
         root.setOnClickPendingIntent(R.id.widget, tap)
         return root
     }

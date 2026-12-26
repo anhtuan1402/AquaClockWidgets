@@ -72,6 +72,7 @@ enum class Collection {
     ROUND,
     NUMERALS,
     SKY,
+    DATES,
 }
 
 @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)

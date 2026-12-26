@@ -21,7 +21,7 @@ class PanelArt(val context:Context,val c:Config,val locale:Locale) {
     private val text=mutableListOf<String>()
     val description get() = text.joinToString(", ")
     val us=p.imperial
-    val today=LocalDate.now(VietCalendar.zone)
+    val today=LocalDate.now(VietCalendar.zone).let { if(it.year in 1900..2100) it else LocalDate.of(it.year.coerceIn(1900,2100),1,1) }
     lateinit var canvas:Canvas
     var w=0f
     var h=0f
@@ -78,7 +78,6 @@ class PanelArt(val context:Context,val c:Config,val locale:Locale) {
         }
         return image
     }
-    private fun drawDates(mod:Module) = title(today.toString())
     private fun dial(name:String,value:String,ratio:Float?,angle:Int?=null) {
         if(style!=Pattern.DIAL || min(w,h)<55) {pair(name,value);return}
         val r=min(w,h)*.39f
@@ -198,6 +197,96 @@ class PanelArt(val context:Context,val c:Config,val locale:Locale) {
                     }
                     label(if(mod==Module.RAIN)v.rain.percent() else v.temp.temp(us)+if(p.rain && cw>54) " "+v.rain.percent() else "",
                         x,h*.84f,cw*.95f,h*.28f,c.accent,true)
+                }
+            }
+            else -> Unit
+        }
+    }
+    private fun drawDates(mod:Module) {
+        val lunar=VietCalendar.lunar(today)
+        val civil=context.diary.getBoolean("civil",true)
+        val date=today.format(DateTimeFormatter.ofPattern("EEE, d MMM",locale))
+        val holiday=VietCalendar.holiday(today,civil,vi)
+        when(mod) {
+            Module.DATE -> when {
+                style==Pattern.HERO -> pair(today.format(DateTimeFormatter.ofPattern("EEEE · MMM",locale)),today.dayOfMonth.toString())
+                else -> title(date)
+            }
+            Module.LUNAR -> when {
+                c.face=="dates_term" -> pair(date,VietCalendar.term(today))
+                style==Pattern.TALL -> pair((if(vi)"Tháng ${lunar.traditional()}" else "Month ${lunar.month}")+
+                    " · "+lunar.yearName,lunar.day.toString())
+                style==Pattern.STACK -> pair(lunar.yearName+" · "+VietCalendar.dayName(today),lunar.short(vi))
+                else -> title((if(vi)"Âm " else "Lunar ")+lunar.short(vi))
+            }
+            Module.HOLIDAY -> {
+                val tet=c.face=="dates_tet"
+                val next=if(tet) VietCalendar.next(today,tet=true)
+                    else (0L..385L).asSequence().map { today.plusDays(it) }.firstOrNull {
+                        it.year<=2101 && (VietCalendar.holiday(it,civil,vi)!=null || context.annual(it).isNotBlank())
+                    } ?: today
+                val name=if(tet)"Tết" else context.annual(next).ifBlank { VietCalendar.holiday(next,civil,vi).orEmpty() }
+                val remaining=next.toEpochDay()-today.toEpochDay()
+                if(remaining==0L) title(name) else pair(name,"$remaining "+if(vi)"ngày" else "days")
+            }
+            Module.EVENTS -> title(context.noteFor(today).lineSequence().first().take(36).ifBlank {
+                context.annual(today).ifBlank { holiday ?: VietCalendar.term(today) }
+            })
+            Module.MOON -> {
+                val age=(lunar.day-1).toFloat()/lunar.length
+                val r=min(w*.2f,h*.44f)
+                val x=w*.23f
+                val y=h*.5f
+                brush.reset();brush.isAntiAlias=true;brush.color=0x3affffff
+                canvas.drawCircle(x,y,r,brush)
+                val phase=cos(2*PI*age).toFloat()
+                brush.color=c.accent
+                val shape=Path()
+                val outline=RectF(x-r,y-r,x+r,y+r)
+                val narrow=RectF(x-r*abs(phase),y-r,x+r*abs(phase),y+r)
+                val sign=if(age<.5f) 1f else -1f
+                shape.arcTo(outline,-90f,180*sign)
+                shape.arcTo(narrow,90f,if(phase>0) -180*sign else 180*sign)
+                shape.close();canvas.drawPath(shape,brush)
+                val next=VietCalendar.next(today,full=true)
+                label(context.getString(R.string.cal_full),w*.72f,y*.56f,w*.52f,h*.37f)
+                label(next.format(DateTimeFormatter.ofPattern("d MMM",locale)),w*.72f,y*1.4f,w*.52f,h*.42f,c.accent,true)
+            }
+            Module.WEEK,Module.MONTH -> {
+                val month=mod==Module.MONTH && h>=108 && w>=110
+                if(w<88 || h<32) {title(date);return}
+                val focus=if(month) today.plusMonths(p.monthOffset.toLong()).let {if(it.year in 1900..2100) it else today} else today
+                val start=(if(month)focus.withDayOfMonth(1) else focus).startOfWeek(p.monday)
+                val top=if(month)min(h*.22f,48f) else 0f
+                if(month) {
+                    label(focus.format(DateTimeFormatter.ofPattern("MMM yyyy",locale)),w/2,top/2,w*.52f,top*.78f,c.ink,true)
+                    if(w>=156 && h>=174) {
+                        label("‹",24f,top/2,32f,top)
+                        label("›",w-24,top/2,32f,top)
+                    }
+                }
+                val rows=if(month)6 else 1
+                val cw=w/7
+                val ch=(h-top)/(rows+.68f)
+                val dual=p.showLunar && ch>=23 && cw>=18
+                for(col in 0..6) {
+                    val x=cw*(col+.5f)
+                    label(start.plusDays(col.toLong()).dayOfWeek.getDisplayName(TextStyle.SHORT,locale),
+                        x,top+ch*.33f,cw*.95f,ch*.57f,c.accent)
+                    for(row in 0 until rows) {
+                        val d=start.plusDays(row*7L+col)
+                        if(month && d.month!=focus.month) continue
+                        val y=top+ch*(row+1.18f)
+                        if(d==today) {
+                            brush.reset();brush.isAntiAlias=true;brush.color=0x42ffffff
+                            canvas.drawRoundRect(x-cw*.48f,y-ch*.5f,x+cw*.48f,y+ch*.5f,7f,7f,brush)
+                        }
+                        val l=VietCalendar.lunar(d)
+                        label(d.dayOfMonth.toString(),x,if(dual)y-ch*.18f else y,cw*.95f,ch*if(dual).59f else .88f,
+                            if(d==today || d.dayOfWeek.value>5)c.accent else c.ink,d==today)
+                        if(dual) label(if(l.day==1)"1/${l.month}" else l.day.toString(),x,y+ch*.26f,cw,ch*.4f,
+                            if(l.day==1 || l.day==15)c.accent else (c.ink and 0xffffff) or 0xb0000000.toInt())
+                    }
                 }
             }
             else -> Unit

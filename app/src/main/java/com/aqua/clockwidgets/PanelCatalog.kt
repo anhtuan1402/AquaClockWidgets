@@ -29,6 +29,22 @@ object PanelCatalog {
         LayoutSpec("sky_sun", R.string.f_sky_sun, Collection.SKY, Pattern.DIAL, listOf(Module.SUN)),
         LayoutSpec("sky_details", R.string.f_sky_details, Collection.SKY, Pattern.GRID, listOf(Module.DETAILS, Module.HUMIDITY, Module.WIND, Module.AIR)),
         LayoutSpec("sky_clear", R.string.f_sky_clear, Collection.SKY, Pattern.CLEAR, listOf(Module.WEATHER, Module.DAILY)),
+        LayoutSpec("dates_date", R.string.f_dates_date, Collection.DATES, Pattern.HERO, listOf(Module.DATE)),
+        LayoutSpec("dates_lunar", R.string.f_dates_lunar, Collection.DATES, Pattern.FLOAT, listOf(Module.LUNAR)),
+        LayoutSpec("dates_dual", R.string.f_dates_dual, Collection.DATES, Pattern.SIDE, listOf(Module.DATE, Module.LUNAR)),
+        LayoutSpec("dates_large", R.string.f_dates_large, Collection.DATES, Pattern.TALL, listOf(Module.LUNAR)),
+        LayoutSpec("dates_heritage", R.string.f_dates_heritage, Collection.DATES, Pattern.STACK, listOf(Module.LUNAR, Module.DATE, Module.HOLIDAY)),
+        LayoutSpec("dates_modern", R.string.f_dates_modern, Collection.DATES, Pattern.SPLIT, listOf(Module.DATE, Module.LUNAR, Module.EVENTS)),
+        LayoutSpec("dates_glass", R.string.f_dates_glass, Collection.DATES, Pattern.GLASS, listOf(Module.DATE, Module.WEEK)),
+        LayoutSpec("dates_week", R.string.f_dates_week, Collection.DATES, Pattern.STRIP, listOf(Module.WEEK)),
+        LayoutSpec("dates_month", R.string.f_dates_month, Collection.DATES, Pattern.LIST, listOf(Module.MONTH)),
+        LayoutSpec("dates_both", R.string.f_dates_both, Collection.DATES, Pattern.ICE, listOf(Module.MONTH)),
+        LayoutSpec("dates_today", R.string.f_dates_today, Collection.DATES, Pattern.STACK, listOf(Module.DATE, Module.EVENTS, Module.MOON)),
+        LayoutSpec("dates_holiday", R.string.f_dates_holiday, Collection.DATES, Pattern.PILL, listOf(Module.HOLIDAY)),
+        LayoutSpec("dates_tet", R.string.f_dates_tet, Collection.DATES, Pattern.ORB, listOf(Module.HOLIDAY)),
+        LayoutSpec("dates_phase", R.string.f_dates_phase, Collection.DATES, Pattern.DARK, listOf(Module.MOON)),
+        LayoutSpec("dates_term", R.string.f_dates_term, Collection.DATES, Pattern.CLEAR, listOf(Module.LUNAR, Module.MOON)),
+        LayoutSpec("dates_events", R.string.f_dates_events, Collection.DATES, Pattern.GLASS, listOf(Module.MONTH, Module.EVENTS)),
     ) // templates
     val specs=all.associateBy { it.id }
     private val colors=listOf(

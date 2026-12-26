@@ -1,0 +1,6 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/month_actions"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+    <TextView android:id="@+id/month_prev" android:layout_width="48dp" android:layout_height="48dp" android:contentDescription="@string/cal_prev"/>
+    <TextView android:id="@+id/month_reset" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:contentDescription="@string/cal_now"/>
+    <TextView android:id="@+id/month_next" android:layout_width="48dp" android:layout_height="48dp" android:contentDescription="@string/cal_next"/>
+</LinearLayout>

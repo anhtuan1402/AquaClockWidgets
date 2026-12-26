@@ -349,4 +349,20 @@
     <string name="f_sky_sun">Sun path</string>
     <string name="f_sky_details">Weather details</string>
     <string name="f_sky_clear">Clear forecast</string>
+    <string name="f_dates_date">Daymark</string>
+    <string name="f_dates_lunar">Moon date</string>
+    <string name="f_dates_dual">Two calendars</string>
+    <string name="f_dates_large">Large lunar day</string>
+    <string name="f_dates_heritage">Vietnamese almanac</string>
+    <string name="f_dates_modern">Today in Vietnam</string>
+    <string name="f_dates_glass">Glass calendar</string>
+    <string name="f_dates_week">Week ribbon</string>
+    <string name="f_dates_month">Month</string>
+    <string name="f_dates_both">Dual month</string>
+    <string name="f_dates_today">Day notes</string>
+    <string name="f_dates_holiday">Next festival</string>
+    <string name="f_dates_tet">Days to Tết</string>
+    <string name="f_dates_phase">Moon phase</string>
+    <string name="f_dates_term">Solar terms</string>
+    <string name="f_dates_events">Calendar and notes</string>
 </resources>

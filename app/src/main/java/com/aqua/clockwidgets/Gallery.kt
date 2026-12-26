@@ -129,6 +129,7 @@ fun Home(data: Library, edit: EditClock, explore: () -> Unit) {
             R.string.group_round,
             R.string.group_numerals,
             R.string.forecast,
+            R.string.almanac,
         )
     LazyColumn(
         contentPadding = PaddingValues(bottom = 24.dp),
@@ -262,6 +263,7 @@ fun Explore(data: Library, edit: EditClock) {
             R.string.group_round,
             R.string.group_numerals,
             R.string.forecast,
+            R.string.almanac,
         )
     val list =
         remember { NumeralFaces.all + DigitalDrop.featured + Catalog.all.filterNot { it.isDrop || it.group == Collection.NUMERALS }.sortedBy { it.analog } }.filter { face ->

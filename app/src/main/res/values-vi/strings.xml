@@ -348,4 +348,20 @@
     <string name="f_sky_sun">Quỹ đạo mặt trời</string>
     <string name="f_sky_details">Thông số thời tiết</string>
     <string name="f_sky_clear">Dự báo trong suốt</string>
+    <string name="f_dates_date">Ngày dương</string>
+    <string name="f_dates_lunar">Ngày âm</string>
+    <string name="f_dates_dual">Song lịch</string>
+    <string name="f_dates_large">Ngày âm lớn</string>
+    <string name="f_dates_heritage">Lịch Việt</string>
+    <string name="f_dates_modern">Ngày Việt</string>
+    <string name="f_dates_glass">Lịch kính</string>
+    <string name="f_dates_week">Tuần này</string>
+    <string name="f_dates_month">Lịch tháng</string>
+    <string name="f_dates_both">Tháng âm dương</string>
+    <string name="f_dates_today">Nhịp ngày</string>
+    <string name="f_dates_holiday">Sắp đến ngày lễ</string>
+    <string name="f_dates_tet">Đếm ngược Tết</string>
+    <string name="f_dates_phase">Pha trăng</string>
+    <string name="f_dates_term">Tiết khí</string>
+    <string name="f_dates_events">Lịch và ghi chú</string>
 </resources>
