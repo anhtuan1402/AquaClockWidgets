@@ -39,3 +39,5 @@ Phase 25 artwork and digital layouts are original Aqua geometry and system type.
 
 The 0–9 centerlines in StandClock.kt are original project artwork. The launcher
 uses Android system typefaces. No OEM font files or wallpaper assets were added.
+
+Vietnamese calendar tables are generated locally from original Python calculations using Meeus, Astronomical Algorithms (solar longitude and lunar phases), and NASA polynomial estimates of Delta T. No third-party calendar table, code or artwork is bundled. The UTC+7 convention is extended proleptically. Official historical calendars and predictions near civil midnight can differ. Solar terms are approximate civil dates.

@@ -341,3 +341,5 @@ merging, especially the two color spans, system thin fonts, compression, time
 zone, midnight, 12/24 hour changes and launcher-specific sizing.
 
 - Phase 31 — Add independently configurable panel modules and legacy defaults. Source checks passed. JVM verification follows in CI.
+
+- Phase 32 — Generate offline Vietnamese calendar and bidirectional date engine. Python coverage and ten Tet anchors passed. JVM round trips added. Approximate solar terms and historical exceptions remain subject to review.

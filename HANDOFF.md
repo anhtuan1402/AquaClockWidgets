@@ -119,3 +119,5 @@ comparison of the same installed face under all six choices. The four custom
 path styles are for Desk. The home screen uses live TextClock approximations.
 
 - Phase 31 — Add independently configurable panel modules and legacy defaults. Source checks passed. JVM verification follows in CI.
+
+- Phase 32 — Generate offline Vietnamese calendar and bidirectional date engine. Python coverage and ten Tet anchors passed. JVM round trips added. Approximate solar terms and historical exceptions remain subject to review.
