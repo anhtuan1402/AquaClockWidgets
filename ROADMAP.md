@@ -100,6 +100,7 @@ unverified release requirements remain open.
 14. [ ] Profile release scroll, memory and battery on comparable hardware; optimize.
     **In progress:** bounded preview work, stale-preview fixes and sampled photo decoding; benchmark execution pending.
 15. [ ] Verify Android 11–17 and representative OEM launchers and widget lifecycle.
+    **In progress:** hardened size parsing, restore/pin/publish fallbacks and device matrix; no new device execution.
 16. [ ] Complete accessibility, privacy, security and regression validation.
 17. [ ] Verify release artifacts, current Play requirements and internal test readiness.
 

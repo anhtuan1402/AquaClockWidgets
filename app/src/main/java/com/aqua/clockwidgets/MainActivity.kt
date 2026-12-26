@@ -75,11 +75,12 @@ open class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             try {
                 if (id != 0) {
-                    aqua.applyWidget(id, c)
+                    val full = aqua.applyWidget(id, c)
+                    if (!full) note(R.string.widget_fallback)
                     if (this@MainActivity is ConfigureActivity) {
                         setResult(RESULT_OK, Intent().widgetId(id))
                         finish()
-                    } else note(R.string.success)
+                    } else if (full) note(R.string.success)
                 } else if (!aqua.pin(c)) note(R.string.picker_hint)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e

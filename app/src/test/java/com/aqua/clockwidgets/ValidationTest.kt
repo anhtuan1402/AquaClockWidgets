@@ -56,6 +56,9 @@ class ValidationTest {
         val state = Library().put(9, Config("lcd"))
         assertThrows(Exception::class.java) { state.remap(intArrayOf(9), intArrayOf()) }
         assertThrows(Exception::class.java) { state.remap(intArrayOf(9), intArrayOf(-1)) }
+        assertThrows(Exception::class.java) { state.remap(intArrayOf(9, 9), intArrayOf(10, 11)) }
+        assertThrows(Exception::class.java) { state.remap(intArrayOf(9, 10), intArrayOf(11, 11)) }
+        assertThrows(Exception::class.java) { state.remap(intArrayOf(-1), intArrayOf(11)) }
         assertEquals("lcd", state.installed[9]?.face)
     }
 }

@@ -74,21 +74,28 @@ class ExternalActionActivity : android.app.Activity() {
     }
 }
 
-fun Bundle.sizes(): List<Box> {
-    if (Build.VERSION.SDK_INT >= 31) {
-        val sizes =
-            BundleCompat.getParcelableArrayList(
-                    this,
-                    AppWidgetManager.OPTION_APPWIDGET_SIZES,
-                    SizeF::class.java,
-                )
-                .orEmpty()
-                .filter { it.width > 0 && it.height > 0 }
-                .map { Box(it.width.roundToInt(), it.height.roundToInt()) }
-                .distinct()
-        if (sizes.isNotEmpty()) return sizes.take(4)
+private fun Bundle.responsiveSizes(): List<Box> {
+    if (Build.VERSION.SDK_INT < 31) return emptyList()
+    return try {
+        BundleCompat.getParcelableArrayList(
+                this,
+                AppWidgetManager.OPTION_APPWIDGET_SIZES,
+                SizeF::class.java,
+            )
+            .orEmpty()
+            .filter { it.width.isFinite() && it.height.isFinite() && it.width > 0 && it.height > 0 }
+            .map { Box(it.width.roundToInt().coerceIn(24, 1200), it.height.roundToInt().coerceIn(24, 1200)) }
+            .distinct()
+            .take(4)
+    } catch (e: RuntimeException) {
+        // Incomplete or malformed launcher options must not prevent a live clock.
+        emptyList()
     }
-    fun dim(key: String) = getInt(key).takeIf { it > 0 } ?: 144
+}
+
+fun Bundle.sizes(): List<Box> {
+    responsiveSizes().takeIf { it.isNotEmpty() }?.let { return it }
+    fun dim(key: String) = getInt(key).takeIf { it > 0 }?.coerceIn(24, 1200) ?: 144
     return listOf(
             Box(
                 dim(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH),
@@ -102,29 +109,35 @@ fun Bundle.sizes(): List<Box> {
         .distinct()
 }
 
-private fun AquaApp.publish(id: Int, c: Config) {
+/** Returns true only when the full design was published, not a live fallback. */
+private fun AquaApp.publish(id: Int, c: Config): Boolean {
     val tap = action(id, c.tap)
     try {
         val options = manager.getAppWidgetOptions(id)
-        val sizes = options.sizes()
+        val responsive = options.responsiveSizes()
+        val sizes = responsive.ifEmpty { options.sizes() }
         fun render(b: Box) = Renderer(this, c, b, sizes.size).render(tap)
         val rv =
             when {
                 sizes.size == 1 -> render(sizes.first())
-                Build.VERSION.SDK_INT >= 31 &&
-                    options.containsKey(AppWidgetManager.OPTION_APPWIDGET_SIZES) ->
+                Build.VERSION.SDK_INT >= 31 && responsive.isNotEmpty() ->
                     RemoteViews(
                         sizes.associate { SizeF(it.w.toFloat(), it.h.toFloat()) to render(it) }
                     )
                 else -> RemoteViews(render(sizes.last()), render(sizes.first()))
             }
         manager.updateAppWidget(id, rv)
+        return true
     } catch (e: RuntimeException) {
         Log.w("Aqua", "Unable to publish artwork", e)
         val simple = RemoteViews(packageName, R.layout.picker)
-        simple.setString(R.id.picker, "setTimeZone", resolve(c).zone.ifEmpty { null })
+        val zone = if (Catalog[c.face].supportsZone(Build.VERSION.SDK_INT)) c.zone else ""
+        simple.setString(R.id.picker, "setTimeZone", zone.ifEmpty { null })
+        simple.setCharSequence(R.id.picker, "setFormat12Hour", ClockTime.pattern(c.format, false, false, c.period))
+        simple.setCharSequence(R.id.picker, "setFormat24Hour", ClockTime.pattern(c.format, true, false, c.period))
         simple.setOnClickPendingIntent(R.id.picker, tap)
         manager.updateAppWidget(id, simple)
+        return false
     }
 }
 
@@ -144,11 +157,20 @@ fun AquaApp.reconcileWidgets() {
                         else current.put(id, Catalog.all.first().defaults(lib.settings))
                     }
                 }
+                var full = true
                 for (id in ids) {
-                    if (changed || id !in before.installed)
-                        publish(id, configs.installed.getValue(id))
+                    if (changed || id !in before.installed) {
+                        val published = try {
+                            publish(id, configs.installed.getValue(id))
+                        } catch (e: RuntimeException) {
+                            Log.w("Aqua", "Unable to reconcile widget $id", e)
+                            false
+                        }
+                        full = full && published
+                    }
                 }
-                if (changed) edit { it.copy(publishedBuild = stamp) }
+                // A fallback stays live but must be retried on a later reconcile.
+                if (changed || !full) edit { it.copy(publishedBuild = if (full) stamp else 0L) }
             }
         } catch (e: Exception) {
             Log.w("Aqua", "Could not reconcile launcher state", e)
@@ -170,13 +192,18 @@ suspend fun AquaApp.applyWidget(id: Int, c: Config) =
     withContext(Dispatchers.IO) {
         updates.withLock {
             require(owns(id))
-            edit { it.put(id, resolveZone(c)) }
-            publish(id, c)
+            // Retain the owner's zone in storage; Renderer applies the API 30
+            // analog fallback without losing the preference during an upgrade.
+            edit { it.put(id, c) }
+            var full = false
+            try {
+                full = publish(id, c)
+                full
+            } finally {
+                if (!full) edit { it.copy(publishedBuild = 0L) }
+            }
         }
     }
-
-fun AquaApp.resolveZone(c: Config) =
-    if (Catalog[c.face].supportsZone(Build.VERSION.SDK_INT)) c else c.copy(zone = "")
 
 suspend fun AquaApp.pin(config: Config): Boolean {
     if (!manager.isRequestPinAppWidgetSupported) return false
@@ -189,7 +216,7 @@ suspend fun AquaApp.pin(config: Config): Boolean {
                     .filterValues { now - it.created in 0..TTL }
                     .toList()
                     .takeLast(15)
-                    .toMap() + (key to Pending(resolveZone(config), now))
+                    .toMap() + (key to Pending(config, now))
         )
     }
     val intent = Intent(this, PinReceiver::class.java).setData("aqua://pin/$key".toUri())
@@ -197,16 +224,31 @@ suspend fun AquaApp.pin(config: Config): Boolean {
     val mutable = if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0
     val callback =
         PendingIntent.getBroadcast(this, 0, intent, PendingIntent.FLAG_ONE_SHOT or mutable)
-    val extra =
-        withContext(Dispatchers.Default) {
-            Bundle().apply {
-                putParcelable(
-                    AppWidgetManager.EXTRA_APPWIDGET_PREVIEW,
-                    Renderer(this@pin, config, Box(144, 144)).render(),
-                )
+    var accepted = false
+    try {
+        val extra =
+            withContext(Dispatchers.Default) {
+                Bundle().apply {
+                    putParcelable(
+                        AppWidgetManager.EXTRA_APPWIDGET_PREVIEW,
+                        Renderer(this@pin, config, Box(144, 144)).render(),
+                    )
+                }
+            }
+        accepted = manager.requestPinAppWidget(provider, extra, callback)
+        return accepted
+    } finally {
+        if (!accepted) {
+            callback.cancel()
+            withContext(NonCancellable + Dispatchers.IO) {
+                try {
+                    edit { it.copy(pending = it.pending - key) }
+                } catch (e: Exception) {
+                    Log.w("Aqua", "Unable to remove rejected pin request", e)
+                }
             }
         }
-    return manager.requestPinAppWidget(provider, extra, callback)
+    }
 }
 
 private fun BroadcastReceiver.dispatch(context: Context, block: suspend AquaApp.() -> Unit) {
@@ -232,7 +274,12 @@ class PinReceiver : BroadcastReceiver() {
             val pending = read().pending[key] ?: return@dispatch
             if (System.currentTimeMillis() - pending.created !in 0..TTL) return@dispatch
             edit { it.copy(pending = it.pending - key).put(id, pending.config) }
-            publish(id, pending.config)
+            var full = false
+            try {
+                full = publish(id, pending.config)
+            } finally {
+                if (!full) edit { it.copy(publishedBuild = 0L) }
+            }
         }
     }
 }
@@ -253,7 +300,7 @@ class ClockProvider : AppWidgetProvider() {
                         val old =
                             intent.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_OLD_IDS)
                                 ?: return@dispatch
-                        if (ids == null || ids.size != old.size) return@dispatch
+                        if (ids == null || ids.size != old.size || ids.any { !owns(it) }) return@dispatch
                         edit { it.remap(old, ids) }
                         ids
                     }
@@ -275,10 +322,21 @@ class ClockProvider : AppWidgetProvider() {
                     else current.put(target, Catalog.all.first().defaults(lib.settings))
                 }
             }
+            var full = true
             for (target in live) {
                 val c = state.installed.getValue(target)
-                publish(target, c)
-                if (intent.action == AppWidgetManager.ACTION_APPWIDGET_RESTORED) {
+                var delivered = true
+                val published = try {
+                    publish(target, c)
+                } catch (e: RuntimeException) {
+                    Log.w("Aqua", "Unable to update widget $target", e)
+                    delivered = false
+                    false
+                }
+                full = full && published
+                // A live fallback restores a usable widget with its saved
+                // configuration. Only a completely failed delivery stays pending.
+                if (delivered && intent.action == AppWidgetManager.ACTION_APPWIDGET_RESTORED) {
                     manager.updateAppWidgetOptions(
                         target,
                         Bundle().apply {
@@ -287,5 +345,6 @@ class ClockProvider : AppWidgetProvider() {
                     )
                 }
             }
+            if (!full) edit { it.copy(publishedBuild = 0L) }
         }
 }

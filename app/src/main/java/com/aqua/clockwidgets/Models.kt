@@ -133,7 +133,8 @@ data class Library(
     fun delete(ids: Set<Int>) = copy(installed = installed - ids)
 
     fun remap(old: IntArray, new: IntArray): Library {
-        require(old.size == new.size && new.all { it > 0 })
+        require(old.size == new.size && old.all { it > 0 } && new.all { it > 0 })
+        require(old.toSet().size == old.size && new.toSet().size == new.size)
         return copy(
             installed =
                 (installed - old.toSet()) +

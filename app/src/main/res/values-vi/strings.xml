@@ -205,4 +205,5 @@
     <plurals name="design_count">
         <item quantity="other">%d mẫu đồng hồ</item>
     </plurals>
+    <string name="widget_fallback">Đã hiển thị đồng hồ đơn giản, vẫn cập nhật giờ. Mẫu của bạn đã được lưu; mở ứng dụng để thử lại.</string>
 </resources>

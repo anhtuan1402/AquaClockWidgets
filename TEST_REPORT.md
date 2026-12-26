@@ -205,3 +205,11 @@ photo decoding. Added `tools/benchmark_scroll.py` and
 `python -m py_compile tools/benchmark_scroll.py` and
 `python tools/benchmark_scroll.py --help` passed. No ADB session, benchmark,
 physical power measurement or comparison against a release baseline ran.
+
+## Phase 15 lifecycle checkpoint (source only)
+
+Hardened launcher-supplied sizing, restored ID validation, rejected pin cleanup,
+per-widget publication isolation, fallback time format and retry behavior.
+Added LifecycleOptionsTest and restoration cases. Tests are not executed.
+The [device matrix and checklist](docs/qa/phase15-device-matrix.md) retains
+every unverified API and OEM launcher as NOT TESTED.

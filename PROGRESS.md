@@ -49,6 +49,18 @@ Working branch: `production-hardening`; main remains untouched.
 - No release/physical performance measurements: source-level optimizations
   require measurement before any speed or battery claim.
 
+## Phase 15 — lifecycle checkpoint (NOT COMPLETE)
+
+- Validated responsive size options, bounded legacy size fallback, and
+  duplicate/invalid restored IDs. Preserve unsupported analog zone preferences
+  in storage; API 30 rendering still uses the device zone.
+- Preserve forced time format in the live fallback; report fallback to users,
+  invalidate the publication stamp and retry on reconciliation.
+- Continue updating siblings after an individual publication failure. Clean up
+  rejected direct pin requests and expire abandoned accepted dialogs as before.
+- Added size/restore regression definitions and an Android/OEM device matrix.
+  No new device or instrumentation tests ran.
+
 ## Current verification environment
 
 Cloud Linux, JDK 21.0.13.1; no Android SDK, adb, emulator/KVM, or cached Gradle
@@ -59,7 +71,7 @@ Source retrieval used the GitHub connector with Git blob hash verification.
 
 ## Next
 
-1. Continue preview performance and lifecycle hardening in independent checkpoints.
+1. Continue privacy, accessibility and release hardening in independent checkpoints.
 2. On a JDK 25 + Android SDK 37.2 workstation with Gradle dependencies, run
    `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest`.
 3. Run existing and new host and launcher checks on API 30–37 and physical
