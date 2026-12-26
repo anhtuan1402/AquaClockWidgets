@@ -115,3 +115,11 @@ Source retrieval used the GitHub connector with Git blob hash verification.
   power, accessibility and Play release criteria remain open.
 - See [final hardening audit](docs/qa/final-hardening-audit.md) for evidence
   and remaining risks. All changes remain on production-hardening, not main.
+
+## Aqua Studio redesign checkpoint
+
+Phases 18–24 have source checkpoints on production-hardening. New design
+system, editorial gallery and seven new collection shelves, 64 faces,
+redesigned live preview/editor, UI animation and haptics. See HANDOFF.md
+and docs/design/aqua-studio.md. The old 40-design screenshots and previous
+19-test CI run are historical. New build and visual verification pending.

@@ -268,3 +268,12 @@ lacks Android tooling; GitHub CI provided the build environment. No new actual
 launcher, physical device, instrumentation, accessibility, power, or Play
 installation results exist. Earlier device evidence pertains to main, not this
 hardening branch. Keep release blockers open.
+
+## Aqua Studio redesign (Phases 18–24)
+
+Source checks and diff checks pass at the redesign checkpoints. Added
+StudioFacesTest and expanded SheetTest to 64 labeled faces. Optional API 30
+emulator workflow captures actual host sheets and a Home screenshot when KVM
+is available; otherwise it records NOT TESTED. Await CI run on the latest
+source commit. Never present compiled or generated mockups as real device
+evidence. See docs/qa/studio-visual.md.

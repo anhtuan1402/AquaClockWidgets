@@ -93,3 +93,13 @@ jobs:
           path: |
             app/build/test-results/
             app/build/reports/
+      - name: API 30 host rendering and visual captures
+        run: bash tools/ci_visual_host.sh
+      - name: Upload actual host visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aqua-visual-${{ github.sha }}
+          if-no-files-found: ignore
+          retention-days: 14
+          path: studio-visual/

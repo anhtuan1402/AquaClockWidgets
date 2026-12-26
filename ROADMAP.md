@@ -108,3 +108,15 @@ unverified release requirements remain open.
 
 No phase may be called complete until its acceptance criteria have evidence.
 See PROGRESS.md for the current checkpoint.
+
+## Aqua Studio redesign (Phases 18–24)
+
+Source checkpoints only; approval requires actual visual/device evidence.
+
+18. [ ] Design system: distinctive type, colors, shapes; implemented.
+19. [ ] Editorial Home/Explore/navigation/library/settings: implemented; UX QA pending.
+20. [ ] 60–80 original faces: 64 catalog entries with 24 new original artwork and layout definitions.
+21. [ ] Editor: larger preview, size readout, color stories and bottom controls; device QA pending.
+22. [ ] Motion and haptics: bounded UI animations and system-respecting feedback; device QA pending.
+23. [ ] Visual QA: expanded actual-host sheet test plus catalog regression; screenshots pending.
+24. [ ] CI: workflow builds all artifacts and optionally executes API 30 instrumentation when KVM exists; verify run.

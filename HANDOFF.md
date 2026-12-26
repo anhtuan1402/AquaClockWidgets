@@ -20,7 +20,10 @@ Phase 20: 64 faces (24 new, 12 analog + 12 digital), seven new collections, actu
 Phase 21: preview stage, size indicator, palette shortcuts, bottom editing panel.
 Phase 22: bounded favorite/page-indicator animations and system-respecting tap haptics.
 Phase 23: expanded labeled actual-host contact sheet test, 64-face validation, visual/device checklist.
-Next: Phase 24 build verification. See git log for exact
+Phase 24: CI build and optional API 30 KVM host rendering configured.
+Next: inspect latest GitHub Actions run, fix errors, download actual visual
+artifacts and inspect. If no KVM, run on a real Android host. Record results
+in TEST_REPORT.md; keep all visual/device gates open until verified. See git log for exact
 commits. This document is updated after checkpoints.
 Previous Phase 11–17 build passed (run 51969741704, 19 JVM tests).
 That does not certify the redesigned branch. No new design device QA yet.
