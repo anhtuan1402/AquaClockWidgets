@@ -241,3 +241,30 @@ passed; SDK setup failed with `sdkmanager: command not found` (exit 127).
 Gradle steps were skipped, no outputs. The next checkpoint adds SDK-bin
 discovery and a SHA-256 verified official command-line tools bootstrap,
 retaining the required stable platform. Recheck the next run.
+
+
+### CI run 2 — verified PASS (2026-12-26)
+
+[Run 51969741704](https://github.com/anhtuan1402/AquaClockWidgets/actions/runs/51969741704) on commit
+8b46b3e1be967db041c9ebf8412474a62369c7ef: GitHub Actions ran JDK 25, Android SDK 37.2,
+and Gradle 9.6.0. BUILD SUCCESSFUL in 6m 42s.
+
+| Gate | Actual result |
+| --- | --- |
+| Static source contracts | PASS |
+| JVM test XML reports | 19 passed, 0 failed, 0 skipped (Capabilities 4, Editor 4, Engine 7, Validation 4) |
+| Debug lint | 0 errors, 1 warning (newer Gradle version available) |
+| Release lint | 0 errors, 1 warning (same version warning) |
+| assembleDebug and assembleDebugAndroidTest | PASS (compiled; instrumentation not run) |
+| assembleRelease and bundleRelease | PASS (R8, unsigned release) |
+| Checksums and artifact uploads | PASS |
+
+The unit test and lint counts above were independently read from the downloaded
+CI QA ZIP. [Build outputs](https://github.com/anhtuan1402/AquaClockWidgets/actions/runs/51969741704/artifacts/17921215369)
+and [QA reports](https://github.com/anhtuan1402/AquaClockWidgets/actions/runs/51969741704/artifacts/17921145930)
+are retained until 2027-01-09. These results supersede earlier statements that
+the current branch had no new build/JVM/lint evidence. Local workspace still
+lacks Android tooling; GitHub CI provided the build environment. No new actual
+launcher, physical device, instrumentation, accessibility, power, or Play
+installation results exist. Earlier device evidence pertains to main, not this
+hardening branch. Keep release blockers open.

@@ -1,7 +1,7 @@
 # Phase 17 — release readiness (draft)
 
 Review date: 2026-12-26. Status: **NOT READY FOR PRODUCTION OR PLAY INTERNAL
-TESTING** until the hardening branch is built and tested successfully.
+TESTING** until the remaining device and signed-release gates pass. The CI build gate passed.
 
 ## Policy and technical gates
 
@@ -17,9 +17,9 @@ Do not change minSdk 30 or the target/compile SDK just to make a CI pass.
 | Package and min SDK | PASS (source) | com.aqua.clockwidgets; min 30 in app/build.gradle.kts |
 | Current target API floor | PASS (source) | target 37, above 36 at review date; confirm before submission |
 | Source permissions/localization | PASS (static) | tools/check_source_contracts.py |
-| Debug and R8 release builds | NOT VERIFIED | execute hardening CI or local Gradle commands |
-| Automated JVM/lint/instrumentation | NOT VERIFIED | new tests must be run; host tests do not prove launcher compatibility |
-| Debug APK / unsigned release APK / AAB / mapping / SHA-256 | NOT VERIFIED | produce and validate artifacts from exact tested commit |
+| Debug and R8 release builds | PASS (CI) | run 51969741704 |
+| Automated JVM/lint/instrumentation | PARTIAL | 19 JVM tests passed; both lint reports 0 errors, 1 version warning; instrumentation compiled only |
+| Debug APK / unsigned release APK / AAB / mapping / SHA-256 | PASS (CI generation) | [build outputs](https://github.com/anhtuan1402/AquaClockWidgets/actions/runs/51969741704/artifacts/17921215369) |
 | Widget catalog/editor/lifecycle | PARTIAL | source fixes in phases 11–15; real launcher verification required |
 | Release performance/power | NOT VERIFIED | use phase14-performance.md on hardware |
 | Accessibility/security | PARTIAL | static review; TalkBack, dependency and merged manifest verification required |
@@ -92,10 +92,10 @@ Draft claims must be checked against the signed build before publication.
 
 ## Build and release
 
-GitHub Actions workflow `.github/workflows/hardening-ci.yml` is intended to
-build the hardening branch using JDK 25 and SDK 37.2 and publish transient QA
+GitHub Actions workflow `.github/workflows/hardening-ci.yml` successfully
+built the hardening branch using JDK 25 and SDK 37.2 and publish transient QA
 artifacts. It does not run instrumented launcher tests, and its execution
-status must be checked separately. If the runner lacks the SDK, do not
+status is verified in TEST_REPORT.md. If the runner lacks the SDK, do not
 downgrade the project; install the required SDK on a capable machine.
 
 The owner signs using their own upload key via Android Studio or a secure

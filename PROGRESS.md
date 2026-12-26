@@ -80,24 +80,38 @@ Working branch: `production-hardening`; main remains untouched.
   new apps/updates; existing source targets 37. Retained SDK settings.
 - Prepared release-gate matrix, EN/VI store copy, artifact and publisher checklist.
 - Added a build workflow intended to compile/test/lint the branch and upload
-  unsigned release outputs with checksums. First CI run (51969592884) passed static source checks but failed because sdkmanager was not on PATH; added SDK discovery and checksum-verified bootstrap. Recheck the next run.
-- Production readiness is blocked by build, physical/device, accessibility,
+  unsigned release outputs with checksums. First CI run (51969592884) passed static source checks but failed because sdkmanager was not on PATH; added SDK discovery and checksum-verified bootstrap. The next run passed (see below).
+- Production readiness is blocked by physical/device, accessibility,
   power, privacy publisher information, secure owner signing and Play testing.
 
 ## Current verification environment
 
 Cloud Linux, JDK 21.0.13.1; no Android SDK, adb, emulator/KVM, or cached Gradle
 9.6.0. The Gradle wrapper attempted its distribution download and failed with
-`java.net.SocketException: Network is unreachable`. No new Android build, lint,
-JVM test, launcher run, screenshot, or power measurements have been obtained.
+`java.net.SocketException: Network is unreachable`. Local Android builds remain unavailable; CI has now supplied actual build,
+JVM test and lint evidence. No new launcher run, screenshot or power measurements.
 Source retrieval used the GitHub connector with Git blob hash verification.
 
 ## Next
 
-1. Verify GitHub Actions build status; fix compilation failures against the exact branch rather than merging to main.
+1. Review the verified CI outputs; do not merge to main until device gates pass.
 2. On a JDK 25 + Android SDK 37.2 workstation with Gradle dependencies, run
    `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest`.
 3. Run existing and new host and launcher checks on API 30–37 and physical
    devices. Compare against the historical baseline only under comparable conditions.
 4. Keep all phases open until the evidence is available. Do not generate a
    production key or publish the app.
+
+
+## Verified build checkpoint (2026-12-26)
+
+- [CI run 51969741704](https://github.com/anhtuan1402/AquaClockWidgets/actions/runs/51969741704) passed on commit
+  8b46b3e1be967db041c9ebf8412474a62369c7ef; 19/19 JVM tests, debug and release lint
+  (0 errors, 1 Gradle version warning each), debug/test APK, unsigned release APK
+  and AAB, R8 mapping and checksums.
+- [Build artifacts](https://github.com/anhtuan1402/AquaClockWidgets/actions/runs/51969741704/artifacts/17921215369) and
+  [QA artifacts](https://github.com/anhtuan1402/AquaClockWidgets/actions/runs/51969741704/artifacts/17921145930) expire 2027-01-09.
+- Instrumentation was compiled but not executed; physical device, launcher,
+  power, accessibility and Play release criteria remain open.
+- See [final hardening audit](docs/qa/final-hardening-audit.md) for evidence
+  and remaining risks. All changes remain on production-hardening, not main.
