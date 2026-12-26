@@ -82,7 +82,7 @@ object Artwork {
 
     fun background(context: Context, c: Config, w: Int, h: Int, dp: Float): Bitmap =
         layer(
-            "bg/${c.face}/${c.bg}/${c.ink}/${c.accent}/${c.end}/${c.surface}/${c.photo}/${c.radius}/${c.border}/${c.shadow}/${c.date||c.weekday}/$dp",
+            "bg/${c.face}/${c.bg}/${c.ink}/${c.accent}/${c.end}/${c.surface}/${c.photo}/${c.radius}/${c.glassDepth}/${c.border}/${c.shadow}/${c.date||c.weekday}/$dp",
             w,
             h,
         ) {
@@ -118,11 +118,16 @@ object Artwork {
                         val x = (w - photo.width * scale) / 2
                         val y = (h - photo.height * scale) / 2
                         p.isFilterBitmap = true
-                        drawBitmap(photo, null, RectF(x, y, w - x, h - y), p)
+                        val crop = RectF(x, y, w - x, h - y)
+                        if (Catalog[c.face].isGlass && c.glassDepth > 0)
+                            refractPhoto(photo, crop, bounds, c.glassDepth)
+                        else drawBitmap(photo, null, crop, p)
                         drawColor(0x44000000)
                     }
                 }
-                if (!Catalog[c.face].analog) decorate(c, w.toFloat(), h.toFloat(), p)
+                val face = Catalog[c.face]
+                if (face.isDrop) drawDrop(c, bounds, radius)
+                else if (!face.analog) decorate(c, w.toFloat(), h.toFloat(), p)
             }
             p.alpha = 255
             p.shader = null

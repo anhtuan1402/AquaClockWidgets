@@ -68,6 +68,8 @@ enum class Collection {
     ATMOSPHERE,
     PETAL,
     JOURNAL,
+    LIQUID,
+    ROUND,
 }
 
 @Serializable
@@ -101,6 +103,9 @@ data class Config(
     val format: Format = Format.SYSTEM,
     val zone: String = "",
     val tap: Tap = Tap.EDIT,
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val glassDepth: Int = 72,
 )
 
 @Serializable
@@ -186,7 +191,7 @@ data class Face(
             end = StudioFaces.gradients[id]?.toInt() ?: 0xff12635e.toInt(),
             format = s.format,
             zone = s.zone,
-        )
+        ).let { if (isDrop) DigitalDrop.defaults(it) else it }
 
     fun supportsZone(api: Int) = !analog || api >= 31
 
@@ -623,7 +628,7 @@ object Catalog {
                 split = true,
                 special = true,
             ),
-        ) + StudioFaces.all
+        ) + StudioFaces.all + DigitalDrop.all
     val byId = all.associateBy { it.id }
 
     operator fun get(id: String) = byId.getValue(id)
@@ -692,6 +697,7 @@ object Codec {
 
     fun validate(c: Config): Config {
         require(c.face in Catalog.byId && ClockTime.valid(c.zone))
+        require(c.glassDepth in 0..100)
         require(c.padding in 0..32 && c.radius in 0..80 && c.border in 0..8)
         require(c.tracking in -4..20 && c.scale in 60..140 && c.thickness in 50..200)
         require(c.photo == null || token.matches(c.photo))

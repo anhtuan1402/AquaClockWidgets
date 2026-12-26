@@ -126,6 +126,8 @@ fun Home(data: Library, edit: EditClock, explore: () -> Unit) {
             R.string.group_atmosphere,
             R.string.group_petal,
             R.string.group_journal,
+            R.string.group_liquid,
+            R.string.group_round,
         )
     LazyColumn(
         contentPadding = PaddingValues(bottom = 24.dp),
@@ -245,6 +247,8 @@ fun Explore(data: Library, edit: EditClock) {
             R.string.group_atmosphere,
             R.string.group_petal,
             R.string.group_journal,
+            R.string.group_liquid,
+            R.string.group_round,
         )
     val list =
         Catalog.all.filter { face ->

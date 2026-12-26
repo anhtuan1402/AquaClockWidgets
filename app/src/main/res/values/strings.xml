@@ -244,4 +244,14 @@
     <string name="group_journal">Journal</string>
     <string name="editor_live">Live widget preview</string>
     <string name="editor_palette">Color stories</string>
+    <string name="face_dew">Dew</string>
+    <string name="face_surge">Undertow</string>
+    <string name="face_twinpool">Twin Lens</string>
+    <string name="face_cascade">Cascade</string>
+    <string name="face_puff">Milk Foam</string>
+    <string name="face_duet">Duet</string>
+    <string name="face_almond">Almanac</string>
+    <string name="face_daybreak">Daybreak</string>
+    <string name="group_liquid">Liquid glass</string>
+    <string name="group_round">Soft digits</string>
 </resources>

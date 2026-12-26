@@ -142,6 +142,8 @@ class Renderer(
                 pkg,
                 if (literal) R.layout.reading
                 else if (desk && main && c.face == "pulse" && pattern != "mm") R.layout.time_arcade
+                else if (main && face.isGlass && c.font == Font.SANS)
+                    if (c.bold) R.layout.time_pearl_heavy else R.layout.time_pearl
                 else if (main) displayLayout else R.layout.time_sans,
             )
         if (literal) rv.setTextViewText(id, pattern)
@@ -250,12 +252,24 @@ class Renderer(
         val fmt12 = ClockTime.pattern(c.format, false, seconds, am && !separate)
         val fmt24 = ClockTime.pattern(c.format, true, seconds, am && !separate)
         val line = min(26, h / 6)
-        val sideDate = c.face == "folio" && m.side && date
+        val calendar = c.face == "almond" && m.box.w > m.box.h * 1.8f && date
+        val sideDate = (c.face == "folio" && m.side && date) || calendar
         val top = if (date && !sideDate) line else 0
         val bottom = if (battery || (separate && am)) line else 0
         val body = h - top - bottom
         // Captions must stay inside their reserved row, including tall layouts.
-        if (sideDate) label(datePattern, 0, (h - bottom) / 4, w * 2 / 5, (h - bottom) / 2, c.accent, 12f)
+        if (calendar) {
+            val x = w * 68 / 100
+            val width = w - x
+            val half = h / 2
+            if (c.date) label("d", x, h / 10, width, half, c.accent, 2.45f, true)
+            val detail = when {
+                c.weekday && c.date -> "EEE"
+                c.date -> "MMM"
+                else -> "EEE"
+            }
+            label(detail, x, if (c.date) half else 0, width, if (c.date) h*3/10 else h, c.accent, 5f)
+        } else if (sideDate) label(datePattern, 0, (h - bottom) / 4, w * 2 / 5, (h - bottom) / 2, c.accent, 12f)
         else if (date)
             label(
                 datePattern,
@@ -268,7 +282,7 @@ class Renderer(
                 align = if (face.split) Alignment.CENTER else c.align,
             )
         val periodWidth = if (am && separate) w / 4 else 0
-        if (battery) reading(0, h - bottom, w - periodWidth, bottom)
+        if (battery) reading(0, h - bottom, (if (calendar) w*65/100 else w) - periodWidth, bottom)
         if (am && separate)
             label(
                 "a",
@@ -301,7 +315,7 @@ class Renderer(
             return
         }
         if (!face.split) {
-            val inset = if (sideDate) w * 2 / 5 else 0
+            val inset = if (sideDate && !calendar) w * 2 / 5 else 0
             val need =
                 if (face.special) (if (desk) 4.5f else 5.1f)
                 else (if (seconds) 7.6f else 4.72f) + (if (fmt12.endsWith("a")) 3.1f else 0f)
@@ -309,7 +323,7 @@ class Renderer(
                 fmt12,
                 inset,
                 if (sideDate) 0 else top,
-                w - inset,
+                if (calendar) w * 65 / 100 else w - inset,
                 if (sideDate) h - bottom else body,
                 c.ink,
                 need,
@@ -357,6 +371,27 @@ class Renderer(
                     else 2.15f
                 field(true, 0, 0, w, body / 2, c.ink, letters)
                 field(false, 0, body / 2, w, body / 2, accent, letters)
+            }
+            "duet", "cascade" -> {
+                val stack = if (c.face == "duet") m.box.w <= m.box.h * 1.38f else w < h * 1.65f
+                if (stack) {
+                    val offset = if (c.face == "cascade") w / 5 else 0
+                    field(true, 0, 0, w - offset, body/2, c.ink)
+                    field(false, offset, body/2, w - offset, body - body/2, c.accent)
+                } else {
+                    val fall = if (c.face == "cascade") body/4 else 0
+                    field(true, 0, 0, left, body - fall, c.ink)
+                    field(false, right, fall, left, body - fall, c.accent)
+                }
+            }
+            "twinpool" -> {
+                field(true, 0, 0, w/2, body, c.ink, 2.36f)
+                field(false, w/2, 0, w - w/2, body, c.accent, 2.36f)
+            }
+            "daybreak" -> {
+                val pivot = w * 57 / 100
+                field(true, 0, 0, pivot, body, c.ink)
+                field(false, pivot, 0, w-pivot, body*3/4, c.accent)
             }
             "icefold" -> {
                 field(true, 0, 0, left, body * 4 / 5, c.ink)

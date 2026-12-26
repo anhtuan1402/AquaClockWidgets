@@ -52,3 +52,9 @@ https://github.com/anhtuan1402/AquaClockWidgets/actions/runs/51972537606/artifac
 Artifacts expire 2027-01-09. The API 30 visual host job was still running
 when these results were recorded; check latest run, download visual evidence
 if produced, inspect sheets and record findings before claiming visual QA.
+
+## Phase 25 — 8 additional live digital designs
+72 total (44 digital, 28 analog). Liquid glass and Soft digits use native
+TextClock. Photo refraction uses the selected image only. Clear overlays never
+sample wallpaper. Depth has a validated default and is omitted at its default.
+Next: showcase digital faces first, expose depth, run fresh CI and inspect artifacts.
