@@ -1,0 +1,266 @@
+package com.aqua.clockwidgets
+
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.lazy.grid.*
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment as Align
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+@Composable
+private fun Favorite(face: Face, data: Library) {
+    val context = LocalContext.current
+    val liked = face.id in data.favorites
+    IconButton(
+        onClick = {
+            context.change {
+                it.copy(
+                    favorites =
+                        if (face.id in it.favorites) it.favorites - face.id
+                        else it.favorites + face.id
+                )
+            }
+        }
+    ) {
+        Glyph(
+            if (liked) Symbol.LIKED else Symbol.HEART,
+            stringResource(if (liked) R.string.unfavorite else R.string.favorite),
+            if (liked) MaterialTheme.colorScheme.primary
+            else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun Tile(face: Face, data: Library, edit: EditClock, modifier: Modifier = Modifier) {
+    val c = face.defaults(data.settings)
+    Column(modifier.clip(RoundedCornerShape(19.dp)).clickable { edit(c, 0, null) }) {
+        ClockPreview(c, Box(148, 132), Modifier.fillMaxWidth().height(132.dp))
+        Row(Modifier.padding(start = 4.dp), verticalAlignment = Align.CenterVertically) {
+            Text(
+                stringResource(face.name),
+                Modifier.weight(1f),
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Favorite(face, data)
+        }
+    }
+}
+
+@Composable
+private fun Shelf(list: List<Face>, data: Library, edit: EditClock) {
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        items(list, key = { it.id }) { face -> Tile(face, data, edit, Modifier.width(154.dp)) }
+    }
+}
+
+@Composable
+fun Home(data: Library, edit: EditClock, explore: () -> Unit) {
+    val featured = remember {
+        listOf("tidal", "meridian", "studio", "drift", "words", "lcd").map { Catalog[it] }
+    }
+    val pager = rememberPagerState { featured.size }
+    val active = featured[pager.currentPage]
+    val groups =
+        names(
+            R.string.modern,
+            R.string.instrument,
+            R.string.classic,
+            R.string.electronic,
+            R.string.graphic,
+        )
+    LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
+        item {
+            Heading(R.string.featured) {
+                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    featured.indices.forEach { i ->
+                        Box(
+                            Modifier.size(if (pager.currentPage == i) 18.dp else 6.dp, 6.dp)
+                                .background(
+                                    if (pager.currentPage == i) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.outlineVariant,
+                                    RoundedCornerShape(4.dp),
+                                )
+                        )
+                    }
+                }
+            }
+            HorizontalPager(pager, pageSpacing = 14.dp, modifier = Modifier.fillMaxWidth()) { page
+                ->
+                val face = featured[page]
+                val c = face.defaults(data.settings)
+                ClockPreview(
+                    c,
+                    Box(320, 168),
+                    Modifier.fillMaxWidth().height(168.dp).clickable { edit(c, 0, null) },
+                )
+            }
+            Row(Modifier.padding(vertical = 10.dp), verticalAlignment = Align.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        stringResource(active.name),
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 20.sp,
+                    )
+                    Muted(groups[active.group.ordinal])
+                }
+                Favorite(active, data)
+                Button({ edit(active.defaults(data.settings), 0, null) }) {
+                    Text(stringResource(R.string.quick))
+                }
+            }
+        }
+        if (data.installed.isNotEmpty() || data.presets.isNotEmpty()) {
+            item {
+                Heading(R.string.edits)
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items(data.installed.toList().take(4)) { (id, c) ->
+                        ClockPreview(
+                            c,
+                            Box(138, 102),
+                            Modifier.width(138.dp).height(102.dp).clickable { edit(c, id, null) },
+                        )
+                    }
+                    items(data.presets.take(4)) { p ->
+                        ClockPreview(
+                            p.config,
+                            Box(138, 102),
+                            Modifier.width(138.dp).height(102.dp).clickable {
+                                edit(p.config, 0, p.id)
+                            },
+                        )
+                    }
+                }
+            }
+        }
+        item {
+            Heading(R.string.recommended) { Cmd(R.string.see_all, explore) }
+            val curated =
+                listOf("meridian", "poster", "drift", "heirloom", "pulse", "lcd", "isles", "words")
+            Shelf(
+                (data.favorites + curated).filter { it != active.id }.take(8).map { Catalog[it] },
+                data,
+                edit,
+            )
+        }
+        item {
+            Heading(R.string.recent)
+            Shelf(Catalog.all.takeLast(8).reversed(), data, edit)
+        }
+    }
+}
+
+@Composable
+fun Explore(data: Library, edit: EditClock) {
+    var query by rememberSaveable { mutableStateOf("") }
+    var kind by rememberSaveable { mutableIntStateOf(0) }
+    var collection by rememberSaveable { mutableIntStateOf(0) }
+    var size by rememberSaveable { mutableIntStateOf(0) }
+    val resources = androidx.compose.ui.platform.LocalResources.current
+    val groups =
+        names(
+            R.string.collection,
+            R.string.modern,
+            R.string.instrument,
+            R.string.classic,
+            R.string.electronic,
+            R.string.graphic,
+        )
+    val list =
+        Catalog.all.filter { face ->
+            val matches =
+                resources.getString(face.name).contains(query.trim(), true) ||
+                    groups[face.group.ordinal + 1].contains(query.trim(), true)
+            matches &&
+                when (kind) {
+                    1 -> face.analog
+                    2 -> !face.analog
+                    3 -> face.id in data.favorites
+                    else -> true
+                } &&
+                (collection == 0 || face.group.ordinal + 1 == collection) &&
+                (size == 0 || sizeFor(commonSizes[size - 1]).let { face.supports(it.w, it.h) })
+        }
+    val grid = rememberLazyGridState()
+    LaunchedEffect(kind, collection, size, query) { grid.scrollToItem(0) }
+    LazyVerticalGrid(
+        GridCells.Adaptive(138.dp),
+        state = grid,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(bottom = 20.dp),
+    ) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Column {
+                OutlinedTextField(
+                    query,
+                    { query = it.take(80) },
+                    Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    placeholder = { Text(stringResource(R.string.search)) },
+                    leadingIcon = { Glyph(Symbol.EXPLORE) },
+                    trailingIcon = {
+                        if (query.isNotEmpty())
+                            IconButton({ query = "" }) {
+                                Glyph(Symbol.CLOSE, stringResource(R.string.close))
+                            }
+                    },
+                    shape = RoundedCornerShape(20.dp),
+                )
+                Choices(
+                    names(R.string.all, R.string.analog, R.string.digital, R.string.favorites),
+                    kind,
+                ) {
+                    kind = it
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Pick(groups, collection) { collection = it }
+                    Pick(
+                        listOf(stringResource(R.string.size)) +
+                            commonSizes.map { "${it.first} × ${it.second}" },
+                        size,
+                    ) {
+                        size = it
+                    }
+                }
+                if (list.isEmpty()) Muted(stringResource(R.string.empty))
+            }
+        }
+        items(list, key = { it.id }) { face -> Tile(face, data, edit) }
+    }
+}
+
+@Composable
+fun Pick(labels: List<String>, value: Int, choose: (Int) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        AssistChip({ open = true }, { Text(labels[value]) }, trailingIcon = { Text("▾") })
+        DropdownMenu(open, { open = false }) {
+            labels.forEachIndexed { i, t ->
+                DropdownMenuItem(
+                    { Text(t) },
+                    {
+                        choose(i)
+                        open = false
+                    },
+                )
+            }
+        }
+    }
+}

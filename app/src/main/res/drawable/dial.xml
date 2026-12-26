@@ -1,0 +1,4 @@
+<!-- AnalogClock only scales down. Match the 512dp hand and dial coordinate systems. -->
+<vector xmlns:tools="http://schemas.android.com/tools" tools:ignore="VectorRaster" xmlns:android="http://schemas.android.com/apk/res/android" android:width="512dp" android:height="512dp" android:viewportWidth="200" android:viewportHeight="200">
+    <path android:fillColor="#00000000" android:pathData="M0,0H200V200H0Z"/>
+</vector>

@@ -1,0 +1,157 @@
+# Aqua Clock Widgets verification
+
+## Environment
+
+Windows 11, Temurin 25.0.3, Gradle 9.6.0, AGP 9.5.3, SDK build tools 36.0.0.
+Disposable x86_64 Android Emulator 37.3.10 devices with WHPX and software graphics.
+The original starter passed a sample addition test and had three lint warnings.
+Those results do not describe Aqua.
+
+## Early integration checks
+
+On Android 17 (API 37, AOSP Launcher3, 720 × 1440 px at 320 dpi), verified
+the initial two designs before expanding the catalog.
+
+- Host instrumentation serialized, inflated and reapplied 14 combinations.
+  A separate app launch caught an AppCompat inflater substitution. The fix
+  uses the application context to inflate the native preview. Retested visually.
+- Pinned digital Tidal and analog Meridian via two launcher confirmation
+  dialogs. Verified launcher IDs 3 and 4 and independent DataStore snapshots.
+  Android reported 1,397,120 and 2,486,200 bytes of widget bitmap memory,
+  respectively. Both are below this display's 6,220,800 byte limit.
+- Ran `adb shell am kill com.aqua.clockwidgets` with the launcher visible.
+  Verified no PID at 21:45:39 and 21:46:02. Inspected both captures. The digits
+  changed from 09:45 PM to 09:46 PM and the minute hand advanced one marker.
+- Resized ID 3 from 2×2 to 2×1, tapped to configure, and switched it to
+  Meridian. Removed ID 3 via Launcher3. Verified ID 4 remained in dumpsys
+  and in storage after the launcher undo period.
+
+These observations apply to the early integration build. Final checks are
+recorded separately below.
+
+See the [first capture](docs/qa/death-start.png), [next minute](docs/qa/death-end.png)
+and [resized widget](docs/qa/resized.png). On Android 11, both clocks pinned
+after restricting remote gravity to API 31+. [Two instances](docs/qa/launcher30.png)
+retained their designs and IDs [after reboot](docs/qa/reboot30.png).
+
+## Final verification · 2026-12-26
+
+The build uses compile SDK 37.2. Package inspection confirmed
+`com.aqua.clockwidgets` version 1.0.0 (1), min SDK 30 and target 37.
+Both disposable AOSP devices used Launcher3 at 720 × 1440 px and 320 dpi.
+
+    .\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest :app:lintDebug :app:assembleRelease :app:bundleRelease :app:lintRelease --console=plain --max-workers=2
+
+Gradle succeeded in 2 min 1 s with 140 tasks, including 92 up to date.
+Debug and release lint reported no issues. JVM test results had no failures,
+errors or skipped tests.
+
+| Suite | Passed | Coverage |
+| --- | ---: | --- |
+| EngineTest | 7 | Midnight, formats, DST, persistence, migration, invalid input, dimensions, catalog and themes |
+| EditorTest | 3 | Bounded undo and branching, independent installed copies and presets, private photo removal |
+| ValidationTest | 4 | Collection coverage, untrusted input, multiple zones, invalid restoration |
+| Android 11 instrumentation | 3 | 7.344 s, peak parcel data 3,332 bytes |
+| Android 17 instrumentation | 3 | 24.567 s, peak parcel data 4,392 bytes |
+
+To repeat the device runs with a single test emulator connected, install
+both APKs in place to preserve the existing launcher configuration.
+
+    adb install -r app/build/outputs/apk/debug/app-debug.apk
+    adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+    adb shell am instrument -w com.aqua.clockwidgets.test/androidx.test.runner.AndroidJUnitRunner
+
+- **HostTest** serialized and reconstructed RemoteViews, then applied and
+  reapplied 40 designs at seven sizes on each OS. This covers 280 combinations
+  per OS in a test host. Parcel data size excludes shared bitmap memory.
+- **SheetTest** attached the rendered views to an activity and recorded
+  68 × 68, 144 × 144 and 296 × 105 dp gallery sheets plus a 145 × 145 dp
+  foreground sheet. Image generation is automated. Visual review is manual.
+  See the [English](docs/qa/sheet-en.png) and [Vietnamese](docs/qa/sheet-144.png)
+  installable layouts and the [English](docs/qa/desk-en.png) and
+  [Vietnamese](docs/qa/desk-vi.png) foreground variants.
+- **StorageTest** used temporary MediaStore documents. It checked portable
+  JSON export, rejecting installed IDs and malformed configurations, stripping
+  private image references, retaining the time zone and normalizing a
+  1,800 × 900 image to a 1,024 × 512 private copy.
+
+### UI and launcher checks
+
+During development, exercised the four destinations, search, favorites,
+preset saving, installed instance selection, editor size, type settings,
+undo and redo. Checked Vietnamese dark mode and [landscape with 1.45×
+system text](docs/qa/wide.png). Review found date overlap on dials, a preview
+that consumed taps and a launcher that ignored bundled fonts. Adjusted date
+placement, preview input handling and launcher typography. See [Desk clock](docs/qa/desk.png)
+for a foreground-only word display. An interrupted package update during
+instrumentation left a generic live view. Added reconciliation when opening
+the app and checked [installed views after update](docs/qa/after-update.png).
+
+For the final smoke test, signed a separate copy of the R8 release APK with
+the local debug key for installation on API 37. The release outputs remain
+unsigned. Verified the [English home screen](docs/qa/release-home.png),
+opened a preview and confirmed a third widget through the launcher.
+The [Vietnamese home screen](docs/qa/home-vi.png) was captured on API 30
+with the debug build.
+
+| API 37 launcher ID | Design | Bitmap bytes reported by dumpsys appwidget |
+| ---: | --- | ---: |
+| 4 | Meridian | 1,777,656 |
+| 6 | Spellbound | 1,397,120 |
+| 7 | Tidal | 1,397,120 |
+
+All three were below the per-widget limit of 6,220,800 bytes on this display.
+Changed the device time format with `adb shell settings put system time_12_24 24`.
+Both digital hours changed from 10 to 22 and PM disappeared. Restored the
+previous setting. Compare [12-hour mode](docs/qa/release3.png) with
+[24-hour mode](docs/qa/release24.png).
+
+### Performance measurements
+
+On the API 30 software emulator, reset `adb shell dumpsys gfxinfo com.aqua.clockwidgets reset`
+on Explore, repeated `adb shell input swipe 416 1050 416 426 420` five times
+with 300 ms pauses and read `adb shell dumpsys gfxinfo com.aqua.clockwidgets`.
+The two development debug builds differed in preview inflation strategy.
+Gradle was idle for both samples. These measurements predate final font changes.
+
+| Preview inflation | Frames | Janky frames | p50 | p95 | Slow UI thread |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Synchronous | 204 | 176 (86.27%) | 24 ms | 38 ms | 52 |
+| Asynchronous | 246 | 179 (72.76%) | 20 ms | 25 ms | 9 |
+
+Process PSS after the second run was 132,152 KiB. Jank remained high.
+Single `am start -W` observations were 818 ms for a cold API 30 debug
+launch and 446 ms for a warm API 37 optimized launch. Different launch
+conditions prevent a direct comparison. Profile a signed release on hardware
+before setting performance or battery targets.
+
+### Build outputs and permissions
+
+`apksigner` verified the debug APK. `jarsigner` reported an unsigned AAB.
+These hashes identify the local artifacts from this run. See [README](README.md)
+for paths and release signing instructions.
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| app-debug.apk | 37,672,155 | `EDA015151B79C30F33B1135A96400EA4458119BE399BC5FFF0800059786BB5E3` |
+| app-release-unsigned.apk | 3,394,161 | `A060E16981FE8DD9A173F854A2E6AF6BBF9164AAB79A10954F7E17DFFC3CCFD3` |
+| app-release.aab | 4,759,312 | `502FB90CC51FAB76946F83CA5E78033FED125CA27DE8948D4E3A7B09A7034E9F` |
+
+The merged APK declares RECEIVE_BOOT_COMPLETED and an app-scoped AndroidX
+signature permission for internal receivers. No internet, broad storage or
+exact alarm permission was present.
+
+## Coverage still needed before distribution
+
+- Test Android 12–16 and physical devices. Check Pixel, Samsung, Xiaomi,
+  OPPO and third-party launchers for picker sizing, pinning, resize limits,
+  process eviction, rotation and long idle periods.
+- Measure release scrolling, memory, power use and overnight timekeeping on
+  representative hardware. Repeat reboot, zone changes and package replacement
+  with a signed upgrade and exercise system backup and restore end to end.
+- Verify TalkBack speech and traversal, contrast after user customization,
+  additional document providers, all tap targets and external app availability.
+  The test suite does not exhaust combinations of every editor control.
+- Complete publisher details and policy review, sign with the owner's upload
+  key and validate a Play internal test installation. No store submission
+  or production signing was performed.

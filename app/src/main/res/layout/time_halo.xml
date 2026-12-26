@@ -1,0 +1,5 @@
+<TextClock xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:id="@+id/clock" android:fontFamily="@font/halo"
+    android:includeFontPadding="false" android:maxLines="1" android:gravity="center"
+    android:shadowColor="#CF47FF" android:shadowRadius="9" android:shadowDx="0" android:shadowDy="0"/>

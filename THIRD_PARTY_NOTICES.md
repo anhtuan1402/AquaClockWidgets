@@ -1,0 +1,36 @@
+# Third-party notices
+
+## Design provenance
+
+The launcher mark, picker art, dial drawings, hands, markers, digital layouts
+and display glyphs were drawn programmatically for Aqua Clock Widgets. The
+font sources are in [tools/make_fonts.py](tools/make_fonts.py). No extracted
+device resources, brand logos, watch-face images or proprietary font binaries
+are used. Android provides the standard sans, serif and monospace families at
+runtime. User-selected photos are not included in the distribution.
+
+## Software
+
+The [Apache License 2.0 text](app/src/main/res/raw/apache_license.txt) is
+bundled and accessible in Settings. The following upstream projects include
+Apache-2.0 licensed code. Their respective authors retain copyright.
+
+| Project | Purpose and origin |
+| --- | --- |
+| AndroidX and Jetpack Compose | [Android Open Source Project](https://android.googlesource.com/platform/frameworks/support/), including Activity, AppCompat, Core, Compose UI and Foundation, Material 3, Lifecycle, DataStore and supporting libraries |
+| Kotlin | [JetBrains Kotlin](https://github.com/JetBrains/kotlin), standard library and compiler support |
+| Kotlin coroutines and serialization | [kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines) and [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization), JetBrains and contributors |
+| JVM annotations | [JetBrains annotations](https://github.com/JetBrains/java-annotations) and [JSpecify](https://github.com/jspecify/jspecify) |
+| Okio | [Square and contributors](https://github.com/square/okio), transitive storage support |
+| ListenableFuture | [Google Guava](https://github.com/google/guava), transitive concurrency interface |
+
+For resolved versions run `.\gradlew.bat :app:dependencies --configuration releaseRuntimeClasspath`.
+Direct versions are in [the catalog](gradle/libs.versions.toml).
+
+Build and test tools are separate from the runtime. Gradle and Android Gradle
+Plugin use Apache-2.0 licensing. AndroidX Test is from AndroidX. JUnit 4.13.2
+uses [EPL-1.0](https://github.com/junit-team/junit4/blob/main/LICENSE-junit.txt).
+[fontTools](https://github.com/fonttools/fonttools) is MIT licensed and used
+only to build the original typefaces. [ktfmt](https://github.com/facebook/ktfmt)
+is an Apache-2.0 development formatter. Emulator screenshots in docs/qa are
+verification evidence and are not packaged as product artwork.

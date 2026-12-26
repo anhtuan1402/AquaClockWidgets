@@ -1,0 +1,423 @@
+package com.aqua.clockwidgets
+
+import android.app.PendingIntent
+import android.content.Context
+import android.graphics.*
+import android.graphics.drawable.Icon
+import android.os.BatteryManager
+import android.os.Build
+import android.text.format.DateFormat
+import android.util.TypedValue
+import android.view.Gravity
+import android.widget.RemoteViews
+import java.util.Date
+import kotlin.math.*
+
+private fun Config.layout() =
+    when (font) {
+        Font.SANS -> if (bold) R.layout.time_sans_bold else R.layout.time_sans
+        Font.MONO -> if (bold) R.layout.time_mono_bold else R.layout.time_mono
+        Font.SERIF -> if (bold) R.layout.time_serif_bold else R.layout.time_serif
+    }
+
+fun Context.resolve(c: Config): Config {
+    val zoned = if (Catalog[c.face].supportsZone(Build.VERSION.SDK_INT)) c else c.copy(zone = "")
+    return if (Build.VERSION.SDK_INT >= 31 && zoned.dynamic)
+        zoned.copy(
+            bg = getColor(android.R.color.system_neutral1_900),
+            ink = getColor(android.R.color.system_neutral1_50),
+            accent = getColor(android.R.color.system_accent1_200),
+            end = getColor(android.R.color.system_accent2_700),
+        )
+    else zoned
+}
+
+class Renderer(
+    private val context: Context,
+    config: Config,
+    box: Box,
+    private val variants: Int = 1,
+    private val desk: Boolean = false,
+) {
+    private val c = context.resolve(config)
+    private val face = Catalog[c.face]
+    private val m = measure(box, c)
+    private val dp = context.resources.displayMetrics.density
+    private val pkg = context.packageName
+    private val root = RemoteViews(pkg, R.layout.widget)
+    private val w = m.width
+    private val h = m.height
+
+    private fun px(n: Int) = (dp * n).roundToInt()
+
+    private val locale =
+        androidx.core.content.ContextCompat.getContextForLanguage(context)
+            .resources
+            .configuration
+            .locales[0]
+    // A different process inflates widgets in a restricted context. Resource fonts
+    // are confined to the optional foreground desk clock.
+    private val displayLayout =
+        if (!desk)
+            when (c.face) {
+                "filament" -> R.layout.time_thin
+                "halo" -> R.layout.time_glow
+                "drift",
+                "arcade",
+                "segments",
+                "bits" -> R.layout.time_mono_bold
+                "lcd" -> R.layout.time_mono
+                "words" -> R.layout.time_serif_bold
+                else -> c.layout()
+            }
+        else
+            when (c.face) {
+                "drift" -> R.layout.time_drift
+                "lcd" -> R.layout.time_lcd
+                "arcade" -> R.layout.time_arcade
+                "filament" -> R.layout.time_filament
+                "segments" -> R.layout.time_segments
+                "halo" -> R.layout.time_halo
+                "bits" -> R.layout.time_bits
+                "pulse" -> R.layout.time_pulse
+                "words" ->
+                    if (locale.language == "vi") R.layout.time_words_vi else R.layout.time_words
+                else -> c.layout()
+            }
+    private val datePattern =
+        DateFormat.getBestDateTimePattern(
+            locale,
+            when {
+                c.date && c.weekday -> "EEEMMMd"
+                c.date -> "MMMd"
+                else -> "EEE"
+            },
+        )
+    private val date = (c.date || c.weekday) && m.details
+    private val battery = c.battery && m.details && h >= 72
+    private val metrics = context.resources.displayMetrics
+    // Reserve half the display budget for density changes and other host overhead.
+    private val pixels =
+        min(480000, (metrics.widthPixels * metrics.heightPixels * .50 / variants).toInt())
+
+    fun render(tap: PendingIntent? = null): RemoteViews {
+        val scale = min(dp, sqrt(pixels * (if (face.analog) .32f else 1f) / (m.box.w * m.box.h)))
+        root.setImageViewBitmap(
+            R.id.art,
+            Artwork.background(
+                context,
+                c,
+                max(1, (m.box.w * scale).roundToInt()),
+                max(1, (m.box.h * scale).roundToInt()),
+                scale,
+            ),
+        )
+        root.removeAllViews(R.id.layers)
+        root.setViewPadding(R.id.layers, px(m.pad), px(m.pad), px(m.pad), px(m.pad))
+        if (face.analog) analog() else digital()
+        root.setOnClickPendingIntent(R.id.widget, tap)
+        return root
+    }
+
+    private fun label(
+        pattern: String,
+        x: Int,
+        y: Int,
+        width: Int,
+        height: Int,
+        color: Int = c.ink,
+        digits: Float = 6f,
+        main: Boolean = false,
+        alternate: String = pattern,
+        literal: Boolean = false,
+        align: Alignment = Alignment.CENTER,
+    ) {
+        if (width <= 0 || height <= 0) return
+        val id = R.id.clock
+        val rv =
+            RemoteViews(
+                pkg,
+                if (literal) R.layout.reading
+                else if (desk && main && c.face == "pulse" && pattern != "mm") R.layout.time_arcade
+                else if (main) displayLayout else R.layout.time_sans,
+            )
+        if (literal) rv.setTextViewText(id, pattern)
+        else {
+            rv.setCharSequence(id, "setFormat12Hour", pattern)
+            rv.setCharSequence(id, "setFormat24Hour", alternate)
+            rv.setString(id, "setTimeZone", c.zone.ifEmpty { null })
+        }
+        val spacing = if (main && !face.special) c.tracking / 100f else 0f
+        rv.setFloat(id, "setLetterSpacing", spacing)
+        if (Build.VERSION.SDK_INT >= 31)
+            rv.setInt(
+                id,
+                "setGravity",
+                Gravity.CENTER_VERTICAL or
+                    when (align) {
+                        Alignment.START -> Gravity.START
+                        Alignment.END -> Gravity.END
+                        else -> Gravity.CENTER_HORIZONTAL
+                    },
+            )
+        val ceiling = min(height * .82f, width / (digits * (.635f + spacing)))
+        val size = if (main) min(ceiling, ceiling * .87f * c.scale / 100f) else min(ceiling, 16f)
+        rv.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_PX, max(1f, dp * size))
+        rv.setTextColor(id, color)
+        rv.setViewPadding(id, px(x), px(y), px(w - x - width), px(h - y - height))
+        root.addView(R.id.layers, rv)
+    }
+
+    private fun reading(x: Int, y: Int, width: Int, height: Int) {
+        val level =
+            context
+                .getSystemService(BatteryManager::class.java)
+                .getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        if (level !in 0..100) return
+        val stamp =
+            java.text.DateFormat.getDateTimeInstance(
+                    java.text.DateFormat.SHORT,
+                    java.text.DateFormat.SHORT,
+                    locale,
+                )
+                .format(Date())
+        val text = context.getString(R.string.battery_asof, level, stamp)
+        label(text, x, y, width, height, c.accent, text.length.toFloat(), literal = true)
+    }
+
+    private fun analog() {
+        val panel = m.side && m.details && (date || battery)
+        val caption = if (panel) 0 else min(22, h / 7)
+        val rows = (if (date) 1 else 0) + (if (battery) 1 else 0)
+        val usable = h - caption * rows
+        val diameter = min(if (panel) (w * .55).toInt() else w, usable)
+        val x = if (panel) (w * .03).toInt() else (w - diameter) / 2
+        val y = (usable - diameter) / 2
+        val layout =
+            when (c.hand) {
+                Hand.BATON -> R.layout.analog_baton
+                Hand.NEEDLE -> R.layout.analog_needle
+                Hand.SWORD -> R.layout.analog_sword
+            }
+        val rv = RemoteViews(pkg, layout)
+        rv.setViewPadding(R.id.case_frame, px(x), px(y), px(w - diameter - x), px(h - diameter - y))
+        val size = min(px(diameter), sqrt(pixels * .215).toInt()).coerceAtLeast(8)
+        rv.setImageViewBitmap(R.id.face, Artwork.dial(c, size))
+        if (Build.VERSION.SDK_INT >= 31) {
+            // The transparent vector dial is 512dp square. Keep hand intrinsic sizes in sync.
+            for (minute in listOf(false, true)) {
+                val image = Artwork.hand(c, size, minute)
+                image.density = (size * 160f / 512f).roundToInt().coerceAtLeast(1)
+                rv.setIcon(
+                    R.id.hands,
+                    if (minute) "setMinuteHand" else "setHourHand",
+                    Icon.createWithBitmap(image),
+                )
+            }
+            rv.setString(R.id.hands, "setTimeZone", c.zone.ifEmpty { null })
+        }
+        root.addView(R.id.layers, rv)
+        if (panel) {
+            val left = x + diameter + 4
+            if (date)
+                label(
+                    datePattern,
+                    left,
+                    if (battery) h / 4 else 0,
+                    w - left,
+                    if (battery) h / 4 else h,
+                    c.ink,
+                    12f,
+                )
+            if (battery) reading(left, h / 2, w - left, h / 4)
+        } else {
+            if (date) label(datePattern, 0, usable, w, caption, c.ink, 13f)
+            if (battery) reading(0, h - caption, w, caption)
+        }
+    }
+
+    private fun digital() {
+        val seconds = face.seconds && c.seconds && w >= 146
+        val am = c.period && c.format != Format.H24 && w >= 100
+        val separate = face.split || face.special || (w < h * 1.4 && !seconds)
+        val fmt12 = ClockTime.pattern(c.format, false, seconds, am && !separate)
+        val fmt24 = ClockTime.pattern(c.format, true, seconds, am && !separate)
+        val line = min(26, h / 6)
+        val top = if (date) line else 0
+        val bottom = if (battery || (separate && am)) line else 0
+        val body = h - top - bottom
+        val sideDate = c.face == "folio" && m.side && date
+        val dateY = if (h > w && !face.split && !face.special) h / 9 else 0
+        if (sideDate) label(datePattern, 0, h / 4, w * 2 / 5, h / 2, c.accent, 12f)
+        else if (date)
+            label(
+                datePattern,
+                w / 16,
+                dateY,
+                w - w / 8,
+                top,
+                c.accent,
+                12.8f,
+                align = if (face.split) Alignment.CENTER else c.align,
+            )
+        val periodWidth = if (am && separate) w / 4 else 0
+        if (battery) reading(0, h - bottom, w - periodWidth, bottom)
+        if (am && separate)
+            label(
+                "a",
+                if (battery) w - periodWidth else (w - periodWidth) / 2,
+                h - bottom,
+                periodWidth,
+                bottom,
+                c.ink,
+                3f,
+                alternate = if (c.format == Format.H12) "a" else "",
+            )
+        if (!desk && c.face == "words") {
+            val local = androidx.core.content.ContextCompat.getContextForLanguage(context)
+            val hour = local.getString(R.string.hour_word)
+            val minute = local.getString(R.string.minute_word)
+            val mid = body / 2
+            val col = w * 45 / 100
+            val h12 = if (c.format == Format.H24) "HH" else "hh"
+            val h24 = if (c.format == Format.H12) "hh" else "HH"
+            label(h12, 0, top, col, mid, c.ink, 2.25f, true, h24)
+            label(hour, col, top, w - col, mid, c.accent, 5f, literal = true)
+            label(minute, 0, top + mid, w - col, mid, c.accent, 5f, literal = true)
+            label("mm", w - col, top + mid, col, mid, c.ink, 2.25f, true)
+            return
+        }
+        if (!face.split) {
+            val inset = if (sideDate) w * 2 / 5 else 0
+            val need =
+                if (face.special) (if (desk) 4.5f else 5.1f)
+                else (if (seconds) 7.6f else 4.72f) + (if (fmt12.endsWith("a")) 3.1f else 0f)
+            label(
+                fmt12,
+                inset,
+                if (sideDate) 0 else top,
+                w - inset,
+                if (sideDate) h - bottom else body,
+                c.ink,
+                need,
+                true,
+                fmt24,
+                align = c.align,
+            )
+            if (!desk && c.face == "segments") texture(top, body)
+            return
+        }
+
+        fun field(
+            hour: Boolean,
+            x: Int,
+            y: Int,
+            width: Int,
+            height: Int,
+            color: Int,
+            digits: Float = 2.14f,
+        ) {
+            val hour12 = if (c.format == Format.H24) "HH" else "hh"
+            val hour24 = if (c.format == Format.H12) "hh" else "HH"
+            label(
+                if (hour) hour12 else "mm",
+                x,
+                y + top,
+                width,
+                height,
+                color,
+                digits,
+                true,
+                if (hour) hour24 else "mm",
+            )
+        }
+        val left = w * 47 / 100
+        val right = w - left
+        val accent =
+            if (c.face in listOf("lcd", "flap", "filament", "bits", "mosaic", "console")) c.ink
+            else c.accent
+        when (c.face) {
+            "words",
+            "column" -> {
+                val letters =
+                    if (c.face == "words") (if (locale.language == "vi") 11.6f else 10.2f)
+                    else 2.15f
+                field(true, 0, 0, w, body / 2, c.ink, letters)
+                field(false, 0, body / 2, w, body / 2, accent, letters)
+            }
+            "poster" -> {
+                field(true, 0, 0, w * 59 / 100, body, c.ink)
+                field(false, w * 59 / 100, body / 3, w * 40 / 100, body * 2 / 3, accent)
+            }
+            "spine" -> {
+                field(true, 0, 0, w * 2 / 5, body * 3 / 4, c.ink)
+                field(false, w * 2 / 5, body / 4, w * 3 / 5, body * 3 / 4, accent)
+            }
+            "mosaic",
+            "steps",
+            "ribbon" -> {
+                val drop = if (c.face == "steps") body / 3 else body / 5
+                field(true, 0, 0, left, body - drop, c.ink)
+                field(false, right, drop, left, body - drop, accent)
+            }
+            "inverse" -> {
+                field(true, 0, 0, left, body, c.bg)
+                field(false, right, 0, left, body, c.ink)
+            }
+            "pulse" -> {
+                field(true, 0, 0, left, body, c.ink, 2.14f)
+                if (desk) field(false, right, 0, left, body, accent, 1.65f)
+                else {
+                    val d = min(left, body)
+                    val x = right + (left - d) / 2
+                    val y = (body - d) / 2
+                    // On Android 11 an analog hand can only track the device time zone.
+                    if (Build.VERSION.SDK_INT >= 31 || c.zone.isEmpty()) {
+                        val ring = RemoteViews(pkg, R.layout.pulse)
+                        ring.setViewPadding(
+                            R.id.case_frame,
+                            px(x),
+                            px(top + y),
+                            px(w - x - d),
+                            px(h - top - y - d),
+                        )
+                        if (Build.VERSION.SDK_INT >= 31)
+                            ring.setString(R.id.hands, "setTimeZone", c.zone.ifEmpty { null })
+                        root.addView(R.id.layers, ring)
+                    }
+                    field(false, x + d / 6, y + d / 6, d * 2 / 3, d * 2 / 3, accent)
+                }
+            }
+            "bits" -> {
+                val len = if (desk) 1.25f else 2.2f
+                field(true, 0, 0, left, body, c.ink, len)
+                field(false, right, 0, left, body, c.accent, len)
+                if (!desk) texture(top, body)
+            }
+            "facet",
+            "lagoon" -> {
+                field(true, 0, body / 6, left, body * 5 / 6, c.ink)
+                field(false, right, 0, left, body * 5 / 6, accent)
+            }
+            else -> {
+                field(true, 0, 0, left, body, c.ink)
+                field(false, right, 0, left, body, accent)
+                if (c.face in listOf("drift", "halo", "arcade", "lcd")) {
+                    label(":", w * 44 / 100, top, w * 12 / 100, body, c.accent, .60f, true)
+                }
+            }
+        }
+        if (!desk && c.face in listOf("drift", "arcade")) texture(top, body)
+    }
+
+    private fun texture(top: Int, body: Int) {
+        if (c.surface != SurfaceMode.SOLID || body < 32 || w < 76) return
+        val scale = min(dp, sqrt(pixels * .22f / (w * body)))
+        val image =
+            Artwork.screen(c, max(1, (scale * w).roundToInt()), max(1, (scale * body).roundToInt()))
+        val overlay = RemoteViews(pkg, R.layout.texture)
+        overlay.setImageViewBitmap(R.id.texture, image)
+        overlay.setViewPadding(R.id.texture, 0, px(top), 0, px(h - top - body))
+        root.addView(R.id.layers, overlay)
+    }
+}
