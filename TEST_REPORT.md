@@ -347,3 +347,5 @@ zone, midnight, 12/24 hour changes and launcher-specific sizing.
 - Phase 33 — Add a swipeable dual calendar, jump and private dated notes. Source checks passed. Verify month swipes and TalkBack on hardware.
 
 - Phase 34 — Add opt-in weather provider, bounded response parser and private multi-city cache. Source contracts updated for internet and optional approximate location. Live API and commercial use unverified.
+
+- Phase 35 — Build selectable hourly charts, local timestamps and daily detail ranges. Source checks passed. Weather screen integration follows.
