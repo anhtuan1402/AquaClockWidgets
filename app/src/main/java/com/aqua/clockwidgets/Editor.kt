@@ -93,6 +93,7 @@ fun Editor(
     submit: (Config) -> Unit,
 ) {
     val context = LocalContext.current
+    val view = androidx.compose.ui.platform.LocalView.current
     val scope = rememberCoroutineScope()
     var history by rememberSaveable(stateSaver = historySaver) { mutableStateOf(History(initial)) }
     fun change(next: Config) {
@@ -198,10 +199,10 @@ fun Editor(
                 Text(stringResource(R.string.editor_live), style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            IconButton({ history = history.undo() }, enabled = history.past.isNotEmpty()) {
+            IconButton({ view.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK); history = history.undo() }, enabled = history.past.isNotEmpty()) {
                 Glyph(Symbol.UNDO, stringResource(R.string.undo))
             }
-            IconButton({ history = history.redo() }, enabled = history.future.isNotEmpty()) {
+            IconButton({ view.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK); history = history.redo() }, enabled = history.future.isNotEmpty()) {
                 Glyph(Symbol.REDO, stringResource(R.string.redo))
             }
             Box {
@@ -279,7 +280,7 @@ fun Editor(
                             .forEachIndexed { i, t ->
                                 FilterChip(
                                     group == i,
-                                    { group = i },
+                                    { if (group != i) view.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK); group = i },
                                     { Text(t) },
                                     shape = RoundedCornerShape(18.dp),
                                 )

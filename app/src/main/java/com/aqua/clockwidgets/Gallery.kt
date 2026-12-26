@@ -1,5 +1,8 @@
 package com.aqua.clockwidgets
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
@@ -27,9 +30,13 @@ import androidx.compose.ui.unit.sp
 private fun Favorite(face: Face, data: Library) {
     val context = LocalContext.current
     val liked = face.id in data.favorites
+    val view = androidx.compose.ui.platform.LocalView.current
+    val tint by animateColorAsState(if (liked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        animationSpec = tween(180), label = "favorite")
     IconToggleButton(
         checked = liked,
         onCheckedChange = { checked ->
+            view.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
             context.change {
                 it.copy(favorites = if (checked) it.favorites + face.id else it.favorites - face.id)
             }
@@ -38,8 +45,7 @@ private fun Favorite(face: Face, data: Library) {
         Glyph(
             if (liked) Symbol.LIKED else Symbol.HEART,
             stringResource(if (liked) R.string.unfavorite else R.string.favorite),
-            if (liked) MaterialTheme.colorScheme.primary
-            else MaterialTheme.colorScheme.onSurfaceVariant,
+            tint,
         )
     }
 }
@@ -132,8 +138,10 @@ fun Home(data: Library, edit: EditClock, explore: () -> Unit) {
             Heading(R.string.featured) {
                 Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     featured.indices.forEach { i ->
+                        val width by animateDpAsState(if (pager.currentPage == i) 20.dp else 6.dp,
+                            animationSpec = tween(200), label = "page indicator")
                         Box(
-                            Modifier.size(if (pager.currentPage == i) 18.dp else 6.dp, 6.dp)
+                            Modifier.size(width, 6.dp)
                                 .background(
                                     if (pager.currentPage == i) MaterialTheme.colorScheme.primary
                                     else MaterialTheme.colorScheme.outlineVariant,
