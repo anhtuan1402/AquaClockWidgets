@@ -15,7 +15,7 @@ private const val MIDNIGHT = "aqua.local.day"
 private const val MANUAL = "aqua.weather.now"
 private val calendarParts = setOf(Module.DATE,Module.LUNAR,Module.MOON,Module.MONTH,Module.WEEK,
     Module.HOLIDAY,Module.EVENTS,Module.BATTERY)
-private val network = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+private val network by lazy { Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build() }
 
 fun delayToNextDay(now:Instant):Long {
     val tomorrow=now.atZone(VietCalendar.zone).toLocalDate().plusDays(1)

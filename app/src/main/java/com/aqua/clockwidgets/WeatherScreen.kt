@@ -86,6 +86,7 @@ fun WeatherScreen() {
         q="";result=emptyList()
         load { repo.refresh(p.id,true);context.aqua.refreshAll() }
     }
+    val nearLabel=stringResource(R.string.wx_my)
     val signal=remember(prefs.enabled) { CancellationSignal() }
     DisposableEffect(signal) { onDispose { signal.cancel() } }
     fun locate() {
@@ -96,7 +97,7 @@ fun WeatherScreen() {
             val manager=context.getSystemService(LocationManager::class.java) ?: kotlin.error("location")
             manager.getCurrentLocation(LocationManager.NETWORK_PROVIDER,signal,context.mainExecutor) { location ->
                 if(location==null) error=R.string.wx_perm
-                else if(!signal.isCanceled) select(Place("near",context.getString(R.string.wx_my),
+                else if(!signal.isCanceled) select(Place("near",nearLabel,
                     round(location.latitude*100)/100,round(location.longitude*100)/100))
             }
         } catch(_:Exception) { error=R.string.wx_perm }
@@ -173,8 +174,8 @@ fun WeatherScreen() {
             Pick(listOf(stringResource(R.string.wx_manual),"15 min","30 min","1 h","2 h","3 h","6 h"),intervals.indexOf(prefs.refresh)) {repo.save(prefs.copy(refresh=intervals[it]))}
             Cmd(R.string.wx_off) {remove=Place("","",0.0,0.0)}
         }
-        TextButton({ runCatching {uri.openUri("https://open-meteo.com/")} }) {Text("Open-Meteo · CAMS ENSEMBLE / Global · GeoNames")}
-        TextButton({ runCatching {uri.openUri("https://creativecommons.org/licenses/by/4.0/")} }) {Text("CC BY 4.0 · "+if(vi)"Đã chuyển đổi đơn vị và vẽ biểu đồ" else "Converted units and charts")}
+        TextButton({ runCatching {uri.openUri("https://open-meteo.com/")}.getOrNull() }) {Text("Open-Meteo · CAMS ENSEMBLE / Global · GeoNames")}
+        TextButton({ runCatching {uri.openUri("https://creativecommons.org/licenses/by/4.0/")}.getOrNull() }) {Text("CC BY 4.0 · "+if(vi)"Đã chuyển đổi đơn vị và vẽ biểu đồ" else "Converted units and charts")}
         Spacer(Modifier.height(24.dp))
     }
     remove?.let { p ->

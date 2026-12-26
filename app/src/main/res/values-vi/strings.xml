@@ -287,7 +287,6 @@
     <string name="cal_custom">Ngày nhắc hằng năm (MM-DD)</string>
     <string name="wx_hours">Theo giờ</string>
     <string name="wx_days">Theo ngày</string>
-    <string name="wx_now">Thời tiết hiện tại</string>
     <string name="wx_stale">Dự báo đã lưu • có thể đã cũ</string>
     <string name="wx_time">Cập nhật</string>
     <string name="wx_rain">Mưa</string>
@@ -322,7 +321,6 @@
     <string name="wx_remove">Xóa địa điểm và dự báo đã lưu?</string>
     <string name="wx_max">Tối đa tám địa điểm</string>
     <string name="wx_my">Gần đây</string>
-    <string name="wx_title">Thời tiết và không khí</string>
     <string name="wx_hour_uv">UV</string>
     <string name="f_sky_minimal">Nhiệt độ tối giản</string>
     <string name="f_sky_float">Nhiệt độ nổi</string>
@@ -405,13 +403,10 @@
     <string name="module_hours">Số giờ dự báo</string>
     <string name="module_add">Thêm mục</string>
     <string name="module_shown">Hiện ở kích thước này</string>
-    <string name="discover">Khám phá</string>
-    <string name="quick_day">Hôm nay ở Việt Nam</string>
     <string name="compact_filter">Gọn</string>
     <string name="dense_filter">Nhiều thông tin</string>
     <string name="clear_filter">Trong suốt</string>
     <string name="warm_filter">Ấm</string>
     <string name="cool_filter">Lạnh</string>
     <string name="glass_filter">Kính</string>
-    <string name="recent">Mới lưu</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.aqua.clockwidgets
 
 import android.content.Context
+import androidx.core.content.edit
 import java.io.IOException
 import java.net.URL
 import java.net.URLEncoder
@@ -57,10 +58,11 @@ class WeatherStore(private val app:AquaApp,private val provider:WeatherSource=Me
     private val cache=java.util.concurrent.ConcurrentHashMap<String,Forecast>()
     @Synchronized fun save(next:WeatherPrefs) {
         require(next.cities.size<=8 && next.cities.all { it.valid() })
-        val edit=disk.edit()
-        (settings.value.cities - next.cities.toSet()).forEach { cache.remove(it.id);edit.remove(it.id) }
-        if(!next.enabled) { cache.clear();edit.clear() }
-        edit.putString("prefs",weatherCodec.encodeToString(next)).apply()
+        disk.edit {
+            (settings.value.cities - next.cities.toSet()).forEach { cache.remove(it.id);remove(it.id) }
+            if(!next.enabled) { cache.clear();clear() }
+            putString("prefs",weatherCodec.encodeToString(next))
+        }
         settings.value=next
         revision.value++
         app.refreshAll()
@@ -88,14 +90,14 @@ class WeatherStore(private val app:AquaApp,private val provider:WeatherSource=Me
             if(age in 0L until (if(manual) 30L else (prefs.refresh*60L-90L).coerceAtLeast(30L))) return@withLock
             if(disk.getLong("retry",0)>now) throw WeatherHttp(429)
             val f=try { provider.load(p) } catch(e:WeatherHttp) {
-                if(e.status==429 && settings.value.enabled) disk.edit().putLong("retry",now+3600).apply()
+                if(e.status==429 && settings.value.enabled) disk.edit { putLong("retry",now+3600) }
                 throw e
             }
             val encoded=weatherCodec.encodeToString(f)
             synchronized(this@WeatherStore) {
                 if(settings.value.enabled && p in settings.value.cities) {
                     cache[p.id]=f
-                    disk.edit().putString(p.id,encoded).apply()
+                    disk.edit { putString(p.id,encoded) }
                     revision.value++
                 }
             }

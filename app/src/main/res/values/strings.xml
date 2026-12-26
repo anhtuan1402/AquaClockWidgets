@@ -288,7 +288,6 @@
     <string name="cal_custom">Annual reminder (MM-DD)</string>
     <string name="wx_hours">Hourly</string>
     <string name="wx_days">Daily</string>
-    <string name="wx_now">Current conditions</string>
     <string name="wx_stale">Saved forecast • may be outdated</string>
     <string name="wx_time">Updated</string>
     <string name="wx_rain">Rain</string>
@@ -323,7 +322,6 @@
     <string name="wx_remove">Remove this location and its cached forecast?</string>
     <string name="wx_max">Up to eight saved locations</string>
     <string name="wx_my">Nearby</string>
-    <string name="wx_title">Weather and air</string>
     <string name="wx_hour_uv">UV</string>
     <string name="f_sky_minimal">Minimal temperature</string>
     <string name="f_sky_float">Floating temperature</string>
@@ -406,13 +404,10 @@
     <string name="module_hours">Forecast hours</string>
     <string name="module_add">Add section</string>
     <string name="module_shown">Visible at this size</string>
-    <string name="discover">Discover</string>
-    <string name="quick_day">Vietnam today</string>
     <string name="compact_filter">Compact</string>
     <string name="dense_filter">Dashboard</string>
     <string name="clear_filter">Transparent</string>
     <string name="warm_filter">Warm</string>
     <string name="cool_filter">Cool</string>
     <string name="glass_filter">Glass</string>
-    <string name="recent">Recently saved</string>
 </resources>

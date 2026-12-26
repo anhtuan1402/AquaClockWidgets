@@ -1,6 +1,7 @@
 package com.aqua.clockwidgets
 
 import android.app.PendingIntent
+import androidx.core.net.toUri
 import android.content.Context
 import android.graphics.*
 import android.graphics.drawable.Icon
@@ -136,7 +137,7 @@ class Renderer(
                 row.setViewPadding(R.id.month_actions,px(cell.x),px(cell.y),px(w-cell.x-cell.w),0)
                 listOf(R.id.month_prev,R.id.month_reset,R.id.month_next).forEachIndexed { i,id ->
                     val intent=android.content.Intent(context,ClockProvider::class.java).widgetId(widgetId)
-                        .setAction(MONTH_ACTION).setData(android.net.Uri.parse("aqua://month/$widgetId/$i"))
+                        .setAction(MONTH_ACTION).setData("aqua://month/$widgetId/$i".toUri())
                     row.setOnClickPendingIntent(id,PendingIntent.getBroadcast(context,widgetId,intent,
                         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
                 }

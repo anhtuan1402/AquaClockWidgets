@@ -1,6 +1,7 @@
 package com.aqua.clockwidgets
 
 import android.content.Context
+import androidx.core.content.edit
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -143,13 +144,13 @@ fun Almanac() {
         OutlinedTextField(annual,{annual=it.take(60)},Modifier.fillMaxWidth(),singleLine=true,
             label={Text(stringResource(R.string.cal_custom)+" "+day.toString().takeLast(5))})
         Cmd(R.string.save) {
-            context.diary.edit().putString(day.toString(),note).putString(MonthDay.from(day).toString(),annual).apply()
+            context.diary.edit { putString(day.toString(),note).putString(MonthDay.from(day).toString(),annual) }
             context.aqua.refreshAll()
             context.note(R.string.success)
         }
         Toggle(R.string.cal_lunar,dual) { dual=it }
-        Toggle(R.string.cal_mon,monday) { monday=it; context.diary.edit().putBoolean("monday",it).apply() }
-        Toggle(R.string.cal_civil,civil) { civil=it; context.diary.edit().putBoolean("civil",it).apply();context.aqua.refreshAll() }
+        Toggle(R.string.cal_mon,monday) { monday=it; context.diary.edit { putBoolean("monday",it) } }
+        Toggle(R.string.cal_civil,civil) { civil=it; context.diary.edit { putBoolean("civil",it) };context.aqua.refreshAll() }
         Spacer(Modifier.height(36.dp))
     }
     if(jump) {
