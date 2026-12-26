@@ -96,6 +96,7 @@ unverified release requirements remain open.
 12. [ ] Improve visual hierarchy and accessible UI/UX; verify screenshots and motion.
     **In progress:** discovery cards, search/filter feedback and preserved navigation state; visual QA pending.
 13. [ ] Align editor availability with effective renderer capabilities and test transfers.
+    **In progress:** shared capability gates and state fixes implemented; editor/launcher regression execution pending.
 14. [ ] Profile release scroll, memory and battery on comparable hardware; optimize.
 15. [ ] Verify Android 11–17 and representative OEM launchers and widget lifecycle.
 16. [ ] Complete accessibility, privacy, security and regression validation.

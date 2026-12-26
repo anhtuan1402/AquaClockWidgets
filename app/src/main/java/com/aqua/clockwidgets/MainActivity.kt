@@ -30,6 +30,8 @@ import kotlinx.coroutines.launch
 class ConfigureActivity : MainActivity()
 
 open class MainActivity : AppCompatActivity() {
+    private var submitting = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -68,6 +70,8 @@ open class MainActivity : AppCompatActivity() {
     }
 
     private fun submit(id: Int, c: Config) {
+        if (submitting) return
+        submitting = true
         lifecycleScope.launch {
             try {
                 if (id != 0) {
@@ -77,8 +81,12 @@ open class MainActivity : AppCompatActivity() {
                         finish()
                     } else note(R.string.success)
                 } else if (!aqua.pin(c)) note(R.string.picker_hint)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 note(R.string.save_error)
+            } finally {
+                submitting = false
             }
         }
     }

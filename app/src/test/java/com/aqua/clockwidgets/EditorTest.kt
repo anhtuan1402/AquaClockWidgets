@@ -35,4 +35,20 @@ class EditorTest {
         assertNull(c.portable().photo)
         assertEquals(SurfaceMode.SOLID, c.portable().surface)
     }
+
+    @Test
+    fun resizingDoesNotDiscardPreferencesOrHistory() {
+        val c = Config("tidal", seconds = true, battery = true, dynamic = true)
+        val history = History(c)
+        val small = ClockCapabilities.forConfig(history.current, Box(68, 68), 30)
+        assertFalse(small.secondsAvailable)
+        assertFalse(small.batteryAvailable)
+        assertFalse(small.dynamicActive)
+        val large = ClockCapabilities.forConfig(history.current, Box(296, 144), 37)
+        assertTrue(large.secondsAvailable)
+        assertTrue(large.batteryAvailable)
+        assertTrue(large.dynamicActive)
+        assertEquals(c, history.current)
+        assertTrue(history.past.isEmpty())
+    }
 }

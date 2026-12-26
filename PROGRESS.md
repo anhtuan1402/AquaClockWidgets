@@ -27,6 +27,17 @@ Working branch: `production-hardening`; main remains untouched.
 - Resource XML was parsed locally and EN/VI key parity checked. No Compose build,
   screenshot comparison, motion test, device usability test or profiling ran.
 
+## Phase 13 — Advanced Editor checkpoint (NOT COMPLETE)
+
+- Editor shares capability gates with the Renderer for seconds, period, date,
+  battery, zone and alignment; unsupported details are hidden with a localized
+  explanation. Preferences are retained for compatible sizes and devices.
+- Android 11 imported Dynamic Color preferences no longer hide manual colors.
+- Exposed the complete valid text-size range (60–140), fixed stale actual-size
+  selection after launcher changes, and guarded concurrent submit requests.
+- Added tests for portable preferences, resize/no mutation and dynamic color
+  resolution. No JVM, instrumentation or UI tests were executed here.
+
 ## Current verification environment
 
 Cloud Linux, JDK 21.0.13.1; no Android SDK, adb, emulator/KVM, or cached Gradle
@@ -37,8 +48,7 @@ Source retrieval used the GitHub connector with Git blob hash verification.
 
 ## Next
 
-1. Finish Editor capability integration and preview/UX fixes in independent
-   checkpoints.
+1. Continue preview performance and lifecycle hardening in independent checkpoints.
 2. On a JDK 25 + Android SDK 37.2 workstation with Gradle dependencies, run
    `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest`.
 3. Run existing and new host and launcher checks on API 30–37 and physical

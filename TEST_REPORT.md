@@ -182,3 +182,16 @@ This is neither a Compose compilation nor a visual/usability test. Before
 closing Phase 12, capture screenshots at narrow/wide/landscape sizes, all four
 themes and both locales with large text; verify navigation restoration and
 favorite/edit tap separation; measure scrolling with Phase 14.
+
+## Phase 13 Advanced Editor checkpoint (source only)
+
+Editor control visibility now uses the same effective size/API rules as
+Renderer. Imported Dynamic Color on API 30 leaves manual colors accessible.
+Unsupported detail preferences are retained; changing the selected size does
+not mutate the configuration or history. An obsolete saved "actual size"
+choice falls back safely. Duplicate concurrent submit requests are guarded.
+
+Added JVM and instrumentation regression definitions for these changes. They
+have not run. Verify manual controls with an Android 12+ preset imported on
+API 30, all supported size transitions, undo/redo, actual launcher alignment
+and both locales on device before marking Phase 13 complete.

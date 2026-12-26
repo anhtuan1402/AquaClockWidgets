@@ -109,12 +109,19 @@ fun Editor(
     }
     var width by rememberSaveable { mutableIntStateOf(260) }
     var height by rememberSaveable { mutableIntStateOf(128) }
+    // A saved "actual size" choice may outlive the launcher ID after process
+    // recreation. Do not index the current size menu with an obsolete selection.
+    val availableSelected = if (selected in 0..(if (actual != null) 8 else 7)) selected else 2
+    LaunchedEffect(availableSelected) {
+        if (selected != availableSelected) selected = availableSelected
+    }
     val size =
-        when (selected) {
+        when (availableSelected) {
             7 -> Box(width, height)
             8 -> actual ?: sizeFor(commonSizes[2])
-            else -> sizeFor(commonSizes[selected])
+            else -> sizeFor(commonSizes[availableSelected])
         }
+    val caps = ClockCapabilities.forConfig(c, size, Build.VERSION.SDK_INT)
     var group by rememberSaveable { mutableIntStateOf(0) }
     var menu by remember { mutableStateOf(false) }
     var saving by rememberSaveable { mutableStateOf(false) }
@@ -128,6 +135,8 @@ fun Editor(
                     try {
                         val key = context.copyPhoto(uri)
                         change(history.current.copy(surface = SurfaceMode.PHOTO, photo = key))
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
                     } catch (e: Exception) {
                         context.note(R.string.photo_error)
                     } finally {
@@ -141,6 +150,8 @@ fun Editor(
             try {
                 context.aqua.edit { it.save(p) }
                 context.note(R.string.success)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 context.note(R.string.save_error)
             }
@@ -252,7 +263,7 @@ fun Editor(
                                 stringResource(R.string.custom) +
                                 (if (actual != null) listOf(stringResource(R.string.actual))
                                 else emptyList())
-                        Pick(options, selected) { selected = it }
+                        Pick(options, availableSelected) { selected = it }
                         names(
                                 R.string.style,
                                 R.string.background,
@@ -275,18 +286,18 @@ fun Editor(
                             .verticalScroll(scroll)
                             .padding(bottom = 20.dp)
                     ) {
-                        if (selected == 7) {
+                        if (availableSelected == 7) {
                             Adjust(R.string.width, width, 48..480) { width = it }
                             Adjust(R.string.height, height, 42..480) { height = it }
                         }
-                        if (!measure(size, c).details) Muted(stringResource(R.string.small_hint))
+                        if (!caps.dateAvailable) Muted(stringResource(R.string.small_hint))
                         when (group) {
                             0 -> {
                                 if (face.special)
                                     OptionRow(R.string.desk, stringResource(R.string.desk_help)) {
                                         desk = true
                                     }
-                                Style(c, ::change)
+                                Style(c, caps, ::change)
                             }
                             1 -> {
                                 Heading(R.string.background)
@@ -308,7 +319,7 @@ fun Editor(
                                 }
                                 if (importing) LinearProgressIndicator(Modifier.fillMaxWidth())
                                 if (
-                                    !c.dynamic &&
+                                    !caps.dynamicActive &&
                                         c.surface in listOf(SurfaceMode.SOLID, SurfaceMode.GRADIENT)
                                 ) {
                                     ColorRow(R.string.color, c.bg) { change(c.copy(bg = it)) }
@@ -332,7 +343,7 @@ fun Editor(
                                 Adjust(R.string.radius, c.radius, 0..80) {
                                     change(c.copy(radius = it))
                                 }
-                                if (!face.analog && Build.VERSION.SDK_INT >= 31 && !face.split) {
+                                if (caps.alignmentAvailable) {
                                     Heading(R.string.align)
                                     Choices(
                                         names(R.string.start, R.string.center, R.string.end),
@@ -343,23 +354,32 @@ fun Editor(
                                 }
                             }
                             3 -> {
-                                if (face.supportsZone(Build.VERSION.SDK_INT))
+                                if (caps.zoneAvailable)
                                     ZoneChoice(c.zone) { change(c.copy(zone = it)) }
                                 if (!face.analog) {
                                     FormatChoice(c.format) { change(c.copy(format = it)) }
-                                    if (c.format != Format.H24)
+                                    if (caps.periodAvailable)
                                         Toggle(R.string.period, c.period) {
                                             change(c.copy(period = it))
                                         }
-                                    if (face.seconds)
+                                    if (caps.secondsAvailable)
                                         Toggle(R.string.seconds, c.seconds) {
                                             change(c.copy(seconds = it))
                                         }
                                 }
-                                Toggle(R.string.date, c.date) { change(c.copy(date = it)) }
-                                Toggle(R.string.weekday, c.weekday) { change(c.copy(weekday = it)) }
-                                Toggle(R.string.battery, c.battery) { change(c.copy(battery = it)) }
-                                if (c.battery) Muted(stringResource(R.string.battery_hint))
+                                if (caps.dateAvailable) {
+                                    Toggle(R.string.date, c.date) { change(c.copy(date = it)) }
+                                    Toggle(R.string.weekday, c.weekday) { change(c.copy(weekday = it)) }
+                                }
+                                if (caps.batteryAvailable) {
+                                    Toggle(R.string.battery, c.battery) { change(c.copy(battery = it)) }
+                                    if (c.battery) Muted(stringResource(R.string.battery_hint))
+                                }
+                                if (
+                                    !caps.dateAvailable || !caps.batteryAvailable ||
+                                    (face.seconds && !caps.secondsAvailable) ||
+                                    (!face.analog && c.format != Format.H24 && !caps.periodAvailable)
+                                ) Muted(stringResource(R.string.size_preference_hint))
                             }
                             else -> {
                                 Heading(R.string.tap)
@@ -419,11 +439,13 @@ fun Editor(
 }
 
 @Composable
-private fun Style(c: Config, change: (Config) -> Unit) {
+private fun Style(c: Config, caps: ClockCapabilities, change: (Config) -> Unit) {
     val face = Catalog[c.face]
     if (Build.VERSION.SDK_INT >= 31)
         Toggle(R.string.dynamic, c.dynamic) { change(c.copy(dynamic = it)) }
-    if (!c.dynamic) {
+    if (Build.VERSION.SDK_INT < 31 && c.dynamic)
+        Muted(stringResource(R.string.dynamic_legacy_hint))
+    if (!caps.dynamicActive) {
         val legacy = Build.VERSION.SDK_INT < 31
         ColorRow(
             if (!face.analog) R.string.text_color
@@ -457,7 +479,7 @@ private fun Style(c: Config, change: (Config) -> Unit) {
             Toggle(R.string.bold, c.bold) { change(c.copy(bold = it)) }
             Adjust(R.string.tracking, c.tracking, -4..20) { change(c.copy(tracking = it)) }
         }
-        Adjust(R.string.font_size, c.scale, 60..115) { change(c.copy(scale = it)) }
+        Adjust(R.string.font_size, c.scale, 60..140) { change(c.copy(scale = it)) }
     }
 }
 

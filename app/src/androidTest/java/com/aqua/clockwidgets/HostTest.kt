@@ -60,4 +60,19 @@ class HostTest {
             assertTrue(patterns(words, Box(144, 144)).containsAll(listOf("HH", "mm")))
         }
     }
+
+    @Test
+    fun dynamicResolutionPreservesSourceConfig() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val source = Config("tidal", dynamic = true, ink = 0xff123456.toInt())
+        val effective = context.resolve(source)
+        assertTrue(source.dynamic)
+        assertEquals(0xff123456.toInt(), source.ink)
+        if (android.os.Build.VERSION.SDK_INT < 31) {
+            assertFalse(effective.dynamic)
+            assertEquals(source.ink, effective.ink)
+        } else {
+            assertTrue(effective.dynamic)
+        }
+    }
 }
