@@ -284,3 +284,11 @@ at line 50 because the assertion still assumed 40 catalog entries. The
 round-trip equality assertion immediately before it passed. Corrected
 counts to track Catalog.all.size; rerun required. No new device screenshots
 or verified release artifacts from this failed run.
+
+Redesign CI run 51972537606 on f1aef2f3a7e0d1d260ed10e1bf4d8c106ee85075:
+Gradle debug APK, instrumentation APK, release APK, R8, AAB, lint and
+unit test steps PASS. Downloaded QA XML reports confirm 20 tests passed,
+zero failed/skipped; lint debug and release each report zero errors and two
+warnings (Gradle version and unused recent string). Build outputs and
+checksums uploaded. API 30 visual host step still running at audit time.
+See HANDOFF.md for exact artifact links. No production signing.

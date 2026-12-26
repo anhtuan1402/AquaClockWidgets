@@ -41,3 +41,14 @@ Cloud local environment may lack SDK/network; use GitHub Actions.
 Redesign CI first run: https://github.com/anhtuan1402/AquaClockWidgets/actions/runs/51971966749
 20 JVM tests, one failed due to obsolete catalog-size assertions in
 ValidationTest. Corrected to use Catalog.all.size; verify the subsequent run.
+
+Verified redesign build (commit f1aef2f3a7e0d1d260ed10e1bf4d8c106ee85075):
+CI run https://github.com/anhtuan1402/AquaClockWidgets/actions/runs/51972537606
+Build and JVM/lint steps PASS: 20/20 tests, 0 lint errors, 2 warnings each
+(Gradle version and unused "recent" string). APK/AAB/mapping/checksums:
+https://github.com/anhtuan1402/AquaClockWidgets/actions/runs/51972537606/artifacts/17922350656
+QA XML and lint reports:
+https://github.com/anhtuan1402/AquaClockWidgets/actions/runs/51972537606/artifacts/17921538438
+Artifacts expire 2027-01-09. The API 30 visual host job was still running
+when these results were recorded; check latest run, download visual evidence
+if produced, inspect sheets and record findings before claiming visual QA.

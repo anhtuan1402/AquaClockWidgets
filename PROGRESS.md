@@ -123,3 +123,8 @@ system, editorial gallery and seven new collection shelves, 64 faces,
 redesigned live preview/editor, UI animation and haptics. See HANDOFF.md
 and docs/design/aqua-studio.md. The old 40-design screenshots and previous
 19-test CI run are historical. New build and visual verification pending.
+
+Verified CI build: run 51972537606, commit f1aef2f3a7e0d1d260ed10e1bf4d8c106ee85075.
+20/20 JVM tests, zero lint errors (two warnings); debug and release APK/AAB
+built. Screening API 30 emulator in progress at audit time. Physical device,
+launcher, visual approval and power measurements remain open. See HANDOFF.md.
