@@ -297,3 +297,12 @@ See HANDOFF.md for exact artifact links. No production signing.
 Source checks passed for 72 faces. New tests cover glass depth, old backups
 and the digital contact sheet. CI now runs build and visual checks separately.
 Previous 64-face QA is historical. Await CI for actual Android evidence.
+
+### Digital build evidence — c81766689d7a90428d2bb9d81729432126162f44
+
+Build job 160702219501 passed. XML reports confirm 22/22 JVM tests passed.
+Both lint reports show 0 errors, 1 Gradle version warning. Verified SHA-256
+for debug APK, unsigned APK, AAB and R8 mapping from artifact 17923343008.
+The separate visual job failed to locate the Android virtual device. Per owner
+request, CI now runs only source checks, build, lint, JVM tests and uploads.
+Run device tests outside GitHub Actions. No new device validation claimed.

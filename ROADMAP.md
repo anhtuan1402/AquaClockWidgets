@@ -119,4 +119,8 @@ Source checkpoints only; approval requires actual visual/device evidence.
 21. [ ] Editor: larger preview, size readout, color stories and bottom controls; device QA pending.
 22. [ ] Motion and haptics: bounded UI animations and system-respecting feedback; device QA pending.
 23. [ ] Visual QA: expanded actual-host sheet test plus catalog regression; screenshots pending.
-24. [ ] CI: workflow builds all artifacts and optionally executes API 30 instrumentation when KVM exists; verify run.
+24. [x] CI builds APK/AAB and runs lint and JVM tests. Keep GitHub Actions emulator-free.
+
+25. [x] Add four glass and four soft digital faces for 72 total.
+26. [x] Put the digital collections first and add glass intensity in Style.
+27. [ ] Run digital sheet and visual checks separately on Android hardware. The new app builds successfully.

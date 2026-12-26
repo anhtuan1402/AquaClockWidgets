@@ -20,11 +20,9 @@ Phase 20: 64 faces (24 new, 12 analog + 12 digital), seven new collections, actu
 Phase 21: preview stage, size indicator, palette shortcuts, bottom editing panel.
 Phase 22: bounded favorite/page-indicator animations and system-respecting tap haptics.
 Phase 23: expanded labeled actual-host contact sheet test, 64-face validation, visual/device checklist.
-Phase 24: CI build and optional API 30 KVM host rendering configured.
-Next: inspect latest GitHub Actions run, fix errors, download actual visual
-artifacts and inspect. If no KVM, run on a real Android host. Record results
-in TEST_REPORT.md; keep all visual/device gates open until verified. See git log for exact
-commits. This document is updated after checkpoints.
+Phase 24: CI build, unit tests, lint and artifact uploads. Per owner request,
+keep all GitHub Actions workflows emulator-free. Run connected tests and
+inspect actual launcher screenshots separately on an Android device.
 Previous Phase 11–17 build passed (run 51969741704, 19 JVM tests).
 That does not certify the redesigned branch. No new design device QA yet.
 
@@ -57,14 +55,19 @@ if produced, inspect sheets and record findings before claiming visual QA.
 72 total (44 digital, 28 analog). Liquid glass and Soft digits use native
 TextClock. Photo refraction uses the selected image only. Clear overlays never
 sample wallpaper. Depth has a validated default and is omitted at its default.
-Next: showcase digital faces first, expose depth, run fresh CI and inspect artifacts.
+See the following checkpoints for discovery and CI.
 
 ## Phase 26 — Digital-first discovery and editor
 Home and Explore surface the new designs first. The Style tab offers glass
 intensity and a warm/cool sample wallpaper in Clear mode. Preview wallpaper
-is never included in the widget. Next: verify the 72-face catalog and CI.
+is never included in the widget.
 
-## Phase 27 — CI
-The visual job runs separately from release checks. Download digital.png
-and home.png from aqua-visual, inspect actual Android 11 host results.
-No production signing or merging. See git log for latest commits.
+## Phase 27 — Digital release checks
+The build job for c81766689d7a90428d2bb9d81729432126162f44 succeeded.
+https://github.com/anhtuan1402/AquaClockWidgets/actions/runs/51976266787/artifacts/17923343008
+The separate visual job failed at AVD startup. CI now has a single job and
+Gradle caching. Do not add emulator tests to GitHub Actions. DigitalSheetTest
+can be run locally on a disposable Android device. The digital UI still needs
+device review. No production signing or merging.
+Run 51976266787 build job passed 22/22 JVM tests and both lint tasks.
+The Android app sources did not change during subsequent CI-only edits.
