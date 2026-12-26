@@ -61,6 +61,13 @@ enum class Collection {
     CLASSIC,
     ELECTRONIC,
     GRAPHIC,
+    PRISM,
+    SOFT,
+    KINETIC,
+    CIRCUIT,
+    ATMOSPHERE,
+    PETAL,
+    JOURNAL,
 }
 
 @Serializable
@@ -173,6 +180,10 @@ data class Face(
             font = font,
             bold = bold,
             hand = hand,
+            radius = if (group in StudioFaces.groups) 32 else 24,
+            padding = if (group in StudioFaces.groups) 8 else 6,
+            surface = if (id in StudioFaces.gradients) SurfaceMode.GRADIENT else SurfaceMode.SOLID,
+            end = StudioFaces.gradients[id]?.toInt() ?: 0xff12635e.toInt(),
             format = s.format,
             zone = s.zone,
         )
@@ -612,7 +623,7 @@ object Catalog {
                 split = true,
                 special = true,
             ),
-        )
+        ) + StudioFaces.all
     val byId = all.associateBy { it.id }
 
     operator fun get(id: String) = byId.getValue(id)

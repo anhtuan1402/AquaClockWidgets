@@ -7,7 +7,7 @@ class ValidationTest {
     @Test
     fun collectionCoverage() {
         assertTrue(Catalog.all.size >= 40)
-        assertEquals(16, Catalog.all.count { it.analog })
+        assertEquals(28, Catalog.all.count { it.analog })
         assertEquals(Collection.entries.toSet(), Catalog.all.map { it.group }.toSet())
         assertEquals(Catalog.all.size, Catalog.all.map { it.name }.toSet().size)
         assertTrue(Catalog.all.none { it.analog && it.seconds })

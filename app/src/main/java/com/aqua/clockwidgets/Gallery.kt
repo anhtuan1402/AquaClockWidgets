@@ -102,7 +102,7 @@ private fun Shelf(list: List<Face>, data: Library, edit: EditClock) {
 @Composable
 fun Home(data: Library, edit: EditClock, explore: () -> Unit) {
     val featured = remember {
-        listOf("glass", "isles", "poster", "halo", "reef", "folio").map { Catalog[it] }
+        listOf("lens", "pillowy", "sundial", "terminal", "aurora", "lotus", "folio2").map { Catalog[it] }
     }
     val pager = rememberPagerState { featured.size }
     val active = featured[pager.currentPage]
@@ -113,6 +113,13 @@ fun Home(data: Library, edit: EditClock, explore: () -> Unit) {
             R.string.classic,
             R.string.electronic,
             R.string.graphic,
+            R.string.group_prism,
+            R.string.group_soft,
+            R.string.group_kinetic,
+            R.string.group_circuit,
+            R.string.group_atmosphere,
+            R.string.group_petal,
+            R.string.group_journal,
         )
     LazyColumn(
         contentPadding = PaddingValues(bottom = 24.dp),
@@ -198,9 +205,12 @@ fun Home(data: Library, edit: EditClock, explore: () -> Unit) {
                 edit,
             )
         }
-        item {
-            Heading(R.string.recent)
-            Shelf(Catalog.all.takeLast(8).reversed(), data, edit)
+        StudioFaces.groups.forEach { group ->
+            item(key = group.name) {
+                Text(groups[group.ordinal], style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.padding(bottom = 10.dp))
+                Shelf(Catalog.all.filter { it.group == group }, data, edit)
+            }
         }
     }
 }
@@ -220,6 +230,13 @@ fun Explore(data: Library, edit: EditClock) {
             R.string.classic,
             R.string.electronic,
             R.string.graphic,
+            R.string.group_prism,
+            R.string.group_soft,
+            R.string.group_kinetic,
+            R.string.group_circuit,
+            R.string.group_atmosphere,
+            R.string.group_petal,
+            R.string.group_journal,
         )
     val list =
         Catalog.all.filter { face ->

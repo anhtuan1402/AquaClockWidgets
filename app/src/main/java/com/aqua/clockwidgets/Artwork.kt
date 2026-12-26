@@ -124,6 +124,8 @@ object Artwork {
                 }
                 if (!Catalog[c.face].analog) decorate(c, w.toFloat(), h.toFloat(), p)
             }
+            p.alpha = 255
+            p.shader = null
             if (c.border > 0) {
                 p.style = Paint.Style.STROKE
                 p.strokeWidth = c.border * dp
@@ -169,6 +171,73 @@ object Artwork {
             }
             tone()
             when (c.face) {
+                "icefold" -> {
+                    tone(40, c.ink)
+                    shape(0, 0, 630, 0, 260, 500, 0, 500)
+                    tone(65)
+                    shape(790, 0, 1000, 0, 1000, 500, 420, 500)
+                    tone(110, c.ink); stroke(4f); box(16, 16, 984, 484, 100)
+                }
+                "afterglass" -> {
+                    tone(56, c.ink); drawOval(-160f, -400f, 1160f, 310f, p)
+                    tone(35); drawOval(380f, 200f, 1260f, 740f, p)
+                    tone(110); stroke(3f); box(20, 20, 980, 480, 120)
+                }
+                "pillowy" -> {
+                    tone(45, c.ink); box(20, 95, 480, 405, 150)
+                    tone(36); box(520, 95, 980, 405, 150)
+                    tone(150); box(485, 226, 515, 274, 15)
+                }
+                "confetti" -> {
+                    tone(45); box(-30, 70, 442, 440, 96)
+                    tone(40, c.ink); drawOval(560f, -80f, 1060f, 404f, p)
+                    tone(140); drawCircle(510f, 94f, 18f, p)
+                    drawCircle(548f, 408f, 12f, p)
+                }
+                "terminal" -> {
+                    tone(55); stroke(4f); box(24, 27, 976, 473, 25)
+                    tone(120); box(36, 42, 180, 54, 2)
+                    for (i in 0..15) { tone(60); box(40 + i*58, 435, 65 + i*58, 446, 3) }
+                    tone(80); box(493, 110, 507, 390, 2)
+                }
+                "punchcard" -> {
+                    tone(125, c.ink)
+                    for (i in 0..22) for (y in listOf(31f, 469f)) drawCircle(56f + i*40, y, 6f, p)
+                    tone(30); box(57, 112, 943, 388, 16)
+                    tone(100); box(58, 112, 74, 388, 4)
+                }
+                "horizon" -> {
+                    tone(46); drawOval(-150f, 270f, 1150f, 700f, p)
+                    tone(34, c.ink); drawOval(-270f, 330f, 900f, 760f, p)
+                    tone(140); box(0, 330, 1000, 334, 0)
+                }
+                "aurora" -> {
+                    tone(55); drawPath(Path().apply {
+                        moveTo(-30f, 425f); cubicTo(220f, 80f, 670f, 520f, 1050f, 110f)
+                        lineTo(1050f, 500f); lineTo(-30f, 500f); close()
+                    }, p)
+                    tone(33, c.ink); drawOval(420f, -380f, 1200f, 190f, p)
+                }
+                "bloom" -> {
+                    tone(38); drawOval(-240f, 145f, 560f, 590f, p)
+                    tone(52); drawOval(480f, -130f, 1240f, 360f, p)
+                    tone(100); stroke(4f); drawOval(35f, 34f, 965f, 466f, p)
+                }
+                "folio2" -> {
+                    tone(120); box(42, 70, 958, 76, 0); box(42, 419, 958, 423, 0)
+                    tone(80, c.ink); box(355, 110, 359, 392, 0)
+                }
+                "baseline" -> {
+                    tone(110); box(45, 380, 955, 386, 0)
+                    box(45, 390, 390, 401, 2)
+                    tone(33); box(0, 0, 36, 500, 0)
+                }
+                "marquee" -> {
+                    tone(105); stroke(4f); box(54, 82, 946, 418, 58)
+                    tone(220); for (i in 0..18) for (y in listOf(44f, 456f))
+                        drawCircle(50f + i*50, y, 6f, p)
+                    tone(45); box(474, 130, 526, 370, 26)
+                }
                 "tidal" ->
                     drawPath(
                         Path().apply {

@@ -20,3 +20,10 @@ Each new face requires its own silhouette, dial markings or time composition,
 not a palette swap. Keep live TextClock/AnalogClock on the host. Glass is
 static artwork, not real wallpaper blur or refraction. No OEM affiliation.
 Phase 18: theme typography, shapes and material palette; device QA pending.
+
+Phase 20 adds 24 original compositions (12 analog, 12 digital) to the
+existing 40, for 64 total. New faces have individualized Canvas shapes and
+dial/typographic placement on the shared live RemoteViews renderer. The
+Prism glass effect uses bounded cached gradient artwork, not live blur.
+All original IDs remain valid. The seven collection shelves are accessible
+from Home and filters in Explore. Actual host rendering is still unverified.

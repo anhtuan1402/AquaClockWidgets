@@ -358,6 +358,42 @@ class Renderer(
                 field(true, 0, 0, w, body / 2, c.ink, letters)
                 field(false, 0, body / 2, w, body / 2, accent, letters)
             }
+            "icefold" -> {
+                field(true, 0, 0, left, body * 4 / 5, c.ink)
+                field(false, right, body / 5, left, body * 4 / 5, c.accent)
+            }
+            "pillowy" -> {
+                field(true, 0, 0, left, body, c.ink)
+                field(false, right, 0, left, body, c.ink)
+            }
+            "confetti" -> {
+                field(true, 0, body / 6, left, body * 5 / 6, c.ink)
+                field(false, right, 0, left, body * 5 / 6, c.accent)
+            }
+            "terminal" -> {
+                field(true, 0, 0, left, body, c.ink)
+                field(false, right, 0, left, body, c.accent)
+            }
+            "horizon" -> {
+                field(true, 0, 0, w * 55 / 100, body * 3 / 4, c.ink)
+                field(false, w * 55 / 100, body / 3, w * 45 / 100, body * 2 / 3, c.accent)
+            }
+            "bloom" -> {
+                field(true, 0, body / 5, left, body * 4 / 5, c.ink)
+                field(false, right, 0, left, body * 4 / 5, c.accent)
+            }
+            "folio2" -> {
+                field(true, 0, 0, w * 37 / 100, body, c.accent)
+                field(false, w * 40 / 100, 0, w * 60 / 100, body, c.ink)
+            }
+            "baseline" -> {
+                field(true, 0, 0, left, body * 3 / 4, c.ink)
+                field(false, right, body / 5, left, body * 3 / 4, c.ink)
+            }
+            "marquee" -> {
+                field(true, 0, 0, left, body, c.accent)
+                field(false, right, 0, left, body, c.ink)
+            }
             "poster" -> {
                 field(true, 0, 0, w * 59 / 100, body, c.ink)
                 field(false, w * 59 / 100, body / 3, w * 40 / 100, body * 2 / 3, accent)

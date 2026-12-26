@@ -62,6 +62,80 @@ internal fun Canvas.drawDial(c: Config, size: Int) {
     var tickLength = 11f
     var heavy = 2.3f
     when (c.face) {
+        "lens" -> {
+            ink(c.accent, 40); drawCircle(0f, 0f, 96f, p)
+            ring(95f, 2f, c.ink, 170); ring(87f, 1f, c.accent, 180)
+            ring(55f, .7f, c.ink, 100); numerals(quarters, 66f, Typeface.DEFAULT, 20f)
+            outside = 83f; tickLength = 5f
+        }
+        "pebble" -> {
+            ink(c.accent, 35); drawRoundRect(-91f, -91f, 91f, 91f, 68f, 68f, p)
+            numerals(quarters, 60f, Typeface.DEFAULT_BOLD, 22f)
+            outside = 83f; tickLength = 8f; heavy = 3.8f
+        }
+        "porcelain" -> {
+            ring(94f, 1f, c.accent); ring(89f, 5f, c.accent, 80)
+            numerals((0..11).map { if (it == 0) "12" else it.toString() }, 66f, Typeface.SERIF, 14f)
+            outside = 82f; tickLength = 5f
+        }
+        "sundial" -> {
+            ink(c.accent, 45)
+            repeat(12) { i -> rotated(i*30f) { drawRoundRect(-12f,-96f,12f,-66f,12f,12f,p) } }
+            ring(61f, 1.6f, c.accent, 150); numerals(quarters, 47f, Typeface.DEFAULT_BOLD, 19f)
+            outside = 86f; tickLength = 9f; heavy = 2f
+        }
+        "squircle" -> {
+            ink(c.accent, 44); drawRoundRect(-92f,-92f,92f,92f,37f,37f,p)
+            ink(c.accent, 160, 2f); drawRoundRect(-90f,-90f,90f,90f,35f,35f,p)
+            numerals(quarters, 60f, Typeface.DEFAULT_BOLD, 24f)
+            outside = 77f; heavy = 4f; tickLength = 9f
+        }
+        "pinboard" -> {
+            ink(c.accent, 60)
+            for (x in -5..5) for (y in -5..5) if (x*x+y*y <= 26)
+                drawCircle(x*16f,y*16f,1.6f,p)
+            ring(95f, 1.5f, c.accent, 150)
+            numerals(quarters, 66f, Typeface.MONOSPACE, 18f)
+            outside = 90f; tickLength = 6f
+        }
+        "eclipse" -> {
+            ink(c.accent, 50); drawCircle(-19f, -14f, 75f, p)
+            ink(c.ink, 40); drawCircle(25f, 10f, 65f, p)
+            ring(94f, 1.2f, c.accent, 180)
+            ink(c.accent, 230, 4f); drawArc(-92f,-92f,92f,92f,210f,100f,false,p)
+            outside = 86f; tickLength = 8f
+        }
+        "lotus" -> {
+            ink(c.accent, 35)
+            repeat(8) { i -> rotated(i*45f) { drawOval(-30f,-95f,30f,-22f,p) } }
+            ring(67f, 1f, c.accent, 180); numerals(quarters, 53f, Typeface.SERIF, 20f)
+            outside = 88f; tickLength = 6f
+        }
+        "crescent" -> {
+            ink(c.accent, 120, 13f); drawArc(-83f,-83f,83f,83f,55f,235f,false,p)
+            ring(95f, .8f, c.ink, 180); numerals(quarters, 64f, Typeface.DEFAULT, 17f)
+            outside = 92f; tickLength = 6f
+        }
+        "medallion" -> {
+            ring(96f, 3f, c.accent); ring(88f, .8f, c.ink); ring(65f, .8f, c.accent)
+            numerals(listOf("XII","III","VI","IX"), 51f, Typeface.SERIF, 16f)
+            outside = 83f; tickLength = 11f
+        }
+        "tessera" -> {
+            ink(c.accent, 47); repeat(4) { i -> rotated(i*90f) {
+                drawRoundRect(4f, -91f, 91f, -4f, 18f, 18f, p)
+            } }
+            numerals(quarters, 61f, Typeface.DEFAULT_BOLD, 20f)
+            outside = 85f; tickLength = 8f
+        }
+        "apogee" -> {
+            ring(95f, 1f, c.accent, 150)
+            ink(c.accent, 160, 1.5f)
+            rotated(35f) { drawOval(-95f,-43f,95f,43f,p) }
+            rotated(-35f) { drawOval(-95f,-43f,95f,43f,p) }
+            numerals(quarters, 66f, Typeface.DEFAULT, 16f)
+            outside = 91f; tickLength = 8f
+        }
         "meridian" -> {
             ring(96f, 1.3f)
             ring(74f, .5f, c.accent, 110)
