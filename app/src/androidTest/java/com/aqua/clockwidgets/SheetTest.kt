@@ -18,12 +18,19 @@ class SheetTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             val dp = context.resources.displayMetrics.density
             for (box in listOf(Box(144, 144), Box(296, 105), Box(68, 68), Box(145, 145))) {
-                val sheet = Bitmap.createBitmap(5 * 300, 8 * 230, Bitmap.Config.ARGB_8888)
+                val columns = 8
+                val rows = (Catalog.all.size + columns - 1) / columns
+                val sheet = Bitmap.createBitmap(columns * 280, rows * 250, Bitmap.Config.ARGB_8888)
                 val canvas = Canvas(sheet)
-                canvas.drawColor(0xff889595.toInt())
+                canvas.drawColor(0xffb9b8b4.toInt())
+                val namePaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    color = 0xff232528.toInt()
+                    textSize = 17f
+                    textAlign = android.graphics.Paint.Align.CENTER
+                }
                 val width = (box.w * dp).toInt()
                 val height = (box.h * dp).toInt()
-                val scale = minOf(288f / width, 218f / height)
+                val scale = minOf(264f / width, 216f / height)
                 Catalog.all.forEachIndexed { i, face ->
                     val rv = Renderer(context, face.defaults(), box, desk = box.w == 145).render()
                     scenario.onActivity { activity ->
@@ -37,12 +44,14 @@ class SheetTest {
                         root.layout(0, 0, width, height)
                         canvas.save()
                         canvas.translate(
-                            (i % 5) * 300 + (300 - width * scale) / 2,
-                            (i / 5) * 230 + (230 - height * scale) / 2,
+                            (i % columns) * 280 + (280 - width * scale) / 2,
+                            (i / columns) * 250 + (220 - height * scale) / 2,
                         )
                         canvas.scale(scale, scale)
                         root.draw(canvas)
                         canvas.restore()
+                        canvas.drawText(context.getString(face.name), (i % columns) * 280f + 140f,
+                            (i / columns) * 250f + 242f, namePaint)
                         parent.removeView(root)
                     }
                 }

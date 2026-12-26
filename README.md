@@ -7,7 +7,7 @@ An offline home-screen clock studio for Android 11 through 17. The app uses
 Kotlin, Compose, Material 3 and framework AppWidgets. Package
 `com.aqua.clockwidgets`, version 1.0.0 (1).
 
-[Browse all 40 faces](docs/qa/sheet-en.png) · [See installed widgets](docs/qa/release3.png) · [Technical decisions](ARCHITECTURE.md) · [Verification](TEST_REPORT.md)
+[Original 40-face QA sheet (historical)](docs/qa/sheet-en.png) · [See installed widgets](docs/qa/release3.png) · [Technical decisions](ARCHITECTURE.md) · [Verification](TEST_REPORT.md)
 
 <p>
   <img src="docs/qa/release-home.png" width="235" alt="English home screen in light mode">
@@ -103,3 +103,8 @@ owner's upload key. Keep credentials out of the project. See
 [Android app signing](https://developer.android.com/studio/publish/app-signing).
 Archive the mapping from the signed build. Verify the bundle in an internal
 Play track before production rollout. Increment versionCode for subsequent uploads.
+
+
+## Aqua Studio redesign (production-hardening)
+
+64 source catalog faces across 12 collections. Seven new original collections and an editorial app interface are under verification. See [design direction](docs/design/aqua-studio.md), [redesign QA](docs/qa/studio-visual.md) and [account handoff](HANDOFF.md). Historical screenshots above do not represent the redesigned build.
