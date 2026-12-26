@@ -84,3 +84,21 @@ build alone does not establish reliable launcher timekeeping.
 **Phase 9 evidence**  Audited the manifest and bounded JSON, private photos, caches and widget image budgets. Repeated API 30 Explore scroll p95 went from 38 ms to 25 ms with asynchronous AppWidgetHostView inflation. High software-emulator jank remains. Debug lint was clean.
 
 **Phase 10 evidence**  Final builds succeeded, 14 JVM tests passed, both lint reports were clean and three instrumentation tests passed on each of API 30 and 37. Confirmed three simultaneous widgets and a system format change with the optimized build on API 37. TEST_REPORT.md records measurements, screenshots and remaining hardware and distribution checks. Release APK and AAB are unsigned.
+
+## Production hardening (Phases 11–17)
+
+The initial milestones delivered a working beta, not a production-qualified
+release. Historical checkmarks represent their original implementation scope;
+unverified release requirements remain open.
+
+11. [ ] Audit all 40 clock designs, validate launcher fidelity and size fallbacks.
+    **In progress:** source inventory and targeted renderer changes; device tests pending.
+12. [ ] Improve visual hierarchy and accessible UI/UX; verify screenshots and motion.
+13. [ ] Align editor availability with effective renderer capabilities and test transfers.
+14. [ ] Profile release scroll, memory and battery on comparable hardware; optimize.
+15. [ ] Verify Android 11–17 and representative OEM launchers and widget lifecycle.
+16. [ ] Complete accessibility, privacy, security and regression validation.
+17. [ ] Verify release artifacts, current Play requirements and internal test readiness.
+
+No phase may be called complete until its acceptance criteria have evidence.
+See PROGRESS.md for the current checkpoint.

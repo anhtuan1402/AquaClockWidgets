@@ -29,7 +29,7 @@ fun Context.resolve(c: Config): Config {
             accent = getColor(android.R.color.system_accent1_200),
             end = getColor(android.R.color.system_accent2_700),
         )
-    else zoned
+    else zoned.copy(dynamic = false)
 }
 
 class Renderer(
@@ -42,6 +42,7 @@ class Renderer(
     private val c = context.resolve(config)
     private val face = Catalog[c.face]
     private val m = measure(box, c)
+    private val caps = ClockCapabilities.forConfig(c, box, Build.VERSION.SDK_INT)
     private val dp = context.resources.displayMetrics.density
     private val pkg = context.packageName
     private val root = RemoteViews(pkg, R.layout.widget)
@@ -93,8 +94,8 @@ class Renderer(
                 else -> "EEE"
             },
         )
-    private val date = (c.date || c.weekday) && m.details
-    private val battery = c.battery && m.details && h >= 72
+    private val date = (c.date || c.weekday) && caps.dateAvailable
+    private val battery = c.battery && caps.batteryAvailable
     private val metrics = context.resources.displayMetrics
     // Reserve half the display budget for density changes and other host overhead.
     private val pixels =
@@ -132,7 +133,9 @@ class Renderer(
         literal: Boolean = false,
         align: Alignment = Alignment.CENTER,
     ) {
-        if (width <= 0 || height <= 0) return
+        if (x !in 0 until w || y !in 0 until h || width <= 0 || height <= 0) return
+        val fitWidth = min(width, w - x)
+        val fitHeight = min(height, h - y)
         val id = R.id.clock
         val rv =
             RemoteViews(
@@ -160,11 +163,15 @@ class Renderer(
                         else -> Gravity.CENTER_HORIZONTAL
                     },
             )
-        val ceiling = min(height * .82f, width / (digits * (.635f + spacing)))
-        val size = if (main) min(ceiling, ceiling * .87f * c.scale / 100f) else min(ceiling, 16f)
+        val ceiling = min(fitHeight * .82f, fitWidth / (digits * (.635f + spacing)))
+        // Preserve the current default (87% of the safe extent) while giving
+        // imported scale values up to 140 a visible, bounded effect.
+        val mainScale = if (c.scale <= 100) .87f * c.scale / 100f
+            else .87f + .13f * (c.scale - 100) / 40f
+        val size = if (main) ceiling * mainScale else min(ceiling, 16f)
         rv.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_PX, max(1f, dp * size))
         rv.setTextColor(id, color)
-        rv.setViewPadding(id, px(x), px(y), px(w - x - width), px(h - y - height))
+        rv.setViewPadding(id, px(x), px(y), px(w - x - fitWidth), px(h - y - fitHeight))
         root.addView(R.id.layers, rv)
     }
 
@@ -237,23 +244,23 @@ class Renderer(
     }
 
     private fun digital() {
-        val seconds = face.seconds && c.seconds && w >= 146
-        val am = c.period && c.format != Format.H24 && w >= 100
+        val seconds = c.seconds && caps.secondsAvailable
+        val am = c.period && caps.periodAvailable
         val separate = face.split || face.special || (w < h * 1.4 && !seconds)
         val fmt12 = ClockTime.pattern(c.format, false, seconds, am && !separate)
         val fmt24 = ClockTime.pattern(c.format, true, seconds, am && !separate)
         val line = min(26, h / 6)
-        val top = if (date) line else 0
+        val sideDate = c.face == "folio" && m.side && date
+        val top = if (date && !sideDate) line else 0
         val bottom = if (battery || (separate && am)) line else 0
         val body = h - top - bottom
-        val sideDate = c.face == "folio" && m.side && date
-        val dateY = if (h > w && !face.split && !face.special) h / 9 else 0
-        if (sideDate) label(datePattern, 0, h / 4, w * 2 / 5, h / 2, c.accent, 12f)
+        // Captions must stay inside their reserved row, including tall layouts.
+        if (sideDate) label(datePattern, 0, (h - bottom) / 4, w * 2 / 5, (h - bottom) / 2, c.accent, 12f)
         else if (date)
             label(
                 datePattern,
                 w / 16,
-                dateY,
+                0,
                 w - w / 8,
                 top,
                 c.accent,
@@ -274,6 +281,12 @@ class Renderer(
                 alternate = if (c.format == Format.H12) "a" else "",
             )
         if (!desk && c.face == "words") {
+            if (!caps.wordLabelsAvailable) {
+                // Retain accurate live time instead of squeezing four labels into
+                // a small cell. The full lettering stays in the desk clock.
+                label(fmt12, 0, top, w, body, c.ink, 5.1f, true, fmt24)
+                return
+            }
             val local = androidx.core.content.ContextCompat.getContextForLanguage(context)
             val hour = local.getString(R.string.hour_word)
             val minute = local.getString(R.string.minute_word)
@@ -282,8 +295,8 @@ class Renderer(
             val h12 = if (c.format == Format.H24) "HH" else "hh"
             val h24 = if (c.format == Format.H12) "hh" else "HH"
             label(h12, 0, top, col, mid, c.ink, 2.25f, true, h24)
-            label(hour, col, top, w - col, mid, c.accent, 5f, literal = true)
-            label(minute, 0, top + mid, w - col, mid, c.accent, 5f, literal = true)
+            label(hour, col, top, w - col, mid, c.accent, max(3f, hour.length.toFloat()), literal = true)
+            label(minute, 0, top + mid, w - col, mid, c.accent, max(3f, minute.length.toFloat()), literal = true)
             label("mm", w - col, top + mid, col, mid, c.ink, 2.25f, true)
             return
         }
@@ -411,7 +424,7 @@ class Renderer(
     }
 
     private fun texture(top: Int, body: Int) {
-        if (c.surface != SurfaceMode.SOLID || body < 32 || w < 76) return
+        if (c.surface != SurfaceMode.SOLID || body < 40 || w < 88) return
         val scale = min(dp, sqrt(pixels * .22f / (w * body)))
         val image =
             Artwork.screen(c, max(1, (scale * w).roundToInt()), max(1, (scale * body).roundToInt()))

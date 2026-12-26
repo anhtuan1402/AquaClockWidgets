@@ -1,0 +1,37 @@
+# Production hardening handoff
+
+Baseline: upstream main at `f0a664acb5aa8345cb0572ea4d691bf6b266bf2e`.
+Working branch: `production-hardening`; main remains untouched.
+
+## Phase 11 — source checkpoint (NOT COMPLETE)
+
+- Inventory of all 40 installed designs: docs/qa/phase11-compatibility.md.
+- Introduced shared effective capabilities; digital seconds require sufficient
+  inner width and height after reserved caption rows. Preferences remain portable.
+- Compact Word Clock uses native live digits rather than crowded unit rows.
+  Fixed date placement inside its reserved row, guarded label bounds, and
+  reduced small-size texture interference. Main text scales through the full
+  stored range without exceeding its allocated rectangle.
+- Added capability JVM tests and host tests for large/small seconds and Word Clock.
+- Word/Binary/Segment/Pixel full-fidelity desk-mode effects remain a platform
+  constraint; no alarm, foreground service, or static time image was added.
+- No historical screenshots were changed.
+
+## Current verification environment
+
+Cloud Linux, JDK 21.0.13.1; no Android SDK, adb, emulator/KVM, or cached Gradle
+9.6.0. The Gradle wrapper attempted its distribution download and failed with
+`java.net.SocketException: Network is unreachable`. No new Android build, lint,
+JVM test, launcher run, screenshot, or power measurements have been obtained.
+Source retrieval used the GitHub connector with Git blob hash verification.
+
+## Next
+
+1. Finish Editor capability integration and preview/UX fixes in independent
+   checkpoints.
+2. On a JDK 25 + Android SDK 37.2 workstation with Gradle dependencies, run
+   `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest`.
+3. Run existing and new host and launcher checks on API 30–37 and physical
+   devices. Compare against the historical baseline only under comparable conditions.
+4. Keep all phases open until the evidence is available. Do not generate a
+   production key or publish the app.

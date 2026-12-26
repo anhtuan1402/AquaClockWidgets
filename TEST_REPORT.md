@@ -155,3 +155,20 @@ exact alarm permission was present.
 - Complete publisher details and policy review, sign with the owner's upload
   key and validate a Play internal test installation. No store submission
   or production signing was performed.
+
+## Phase 11 hardening checkpoint (source only)
+
+The 40-design source inventory is in [phase11-compatibility.md](docs/qa/phase11-compatibility.md).
+Added JVM capability tests (40 designs × 10 sizes × API 30–37) and an
+instrumentation regression test for seconds and narrow Word Clock fallback.
+These tests have **not been executed** on this checkpoint.
+
+Cloud verification attempted:
+
+    bash gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --offline --console=plain
+
+The wrapper failed before task execution: Gradle 9.6.0 distribution unavailable
+(`java.net.SocketException: Network is unreachable`). Host uses JDK 21, lacks
+Android SDK / adb and emulator support. Existing historical results above are
+not results of this checkpoint. Phase 11 remains open pending build and real
+launcher verification.
