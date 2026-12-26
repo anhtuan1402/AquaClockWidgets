@@ -343,3 +343,5 @@ zone, midnight, 12/24 hour changes and launcher-specific sizing.
 - Phase 31 — Add independently configurable panel modules and legacy defaults. Source checks passed. JVM verification follows in CI.
 
 - Phase 32 — Generate offline Vietnamese calendar and bidirectional date engine. Python coverage and ten Tet anchors passed. JVM round trips added. Approximate solar terms and historical exceptions remain subject to review.
+
+- Phase 33 — Add a swipeable dual calendar, jump and private dated notes. Source checks passed. Verify month swipes and TalkBack on hardware.

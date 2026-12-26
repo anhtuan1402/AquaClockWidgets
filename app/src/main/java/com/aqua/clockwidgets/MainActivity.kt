@@ -135,8 +135,8 @@ private fun Studio(data: Library, request: Int, finish: () -> Unit, submit: (Int
         }
         return
     }
-    val titles = names(R.string.home, R.string.explore, R.string.mine, R.string.settings)
-    val icons = listOf(Symbol.HOME, Symbol.EXPLORE, Symbol.WIDGETS, Symbol.SETTINGS)
+    val titles = names(R.string.home, R.string.explore, R.string.mine, R.string.settings, R.string.almanac)
+    val icons = listOf(Symbol.HOME, Symbol.EXPLORE, Symbol.WIDGETS, Symbol.SETTINGS, Symbol.CALENDAR)
     BoxWithConstraints(Modifier.safeDrawingPadding()) {
         val wide = maxWidth >= 660.dp
         Row(Modifier.fillMaxSize()) {
@@ -180,6 +180,7 @@ private fun Studio(data: Library, request: Int, finish: () -> Unit, submit: (Int
                             0 -> Home(data, edit) { tab = 1 }
                             1 -> Explore(data, edit)
                             2 -> MyWidgets(data, edit)
+                            4 -> Almanac()
                             else -> Preferences(data)
                         }
                     }

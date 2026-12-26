@@ -268,4 +268,21 @@
     <string name="digit_zero">Thêm số 0 trước giờ</string>
     <string name="next_digits">Chuyển sang %1$s</string>
     <string name="digit_note">Khung trên hiển thị widget màn hình chính. Trong Đồng hồ để bàn, chạm tên kiểu để chuyển giữa bốn kiểu số vẽ riêng, chỉ hiện giờ và phút.</string>
+    <string name="almanac">Lịch</string>
+    <string name="forecast">Thời tiết</string>
+    <string name="cal_prev">Kỳ trước</string>
+    <string name="cal_next">Kỳ sau</string>
+    <string name="cal_now">Hôm nay</string>
+    <string name="cal_jump">Đến ngày</string>
+    <string name="cal_lunar">Âm lịch</string>
+    <string name="cal_full">Trăng tròn</string>
+    <string name="cal_new">Trăng mới</string>
+    <string name="cal_week">Tuần</string>
+    <string name="cal_month">Tháng</string>
+    <string name="cal_note">Ghi chú riêng trên máy</string>
+    <string name="cal_leap">Tháng nhuận</string>
+    <string name="cal_mon">Bắt đầu từ thứ Hai</string>
+    <string name="cal_civil">Hiện ngày lễ dương lịch</string>
+    <string name="cal_error">Nhập ngày hợp lệ từ 1900 đến 2100</string>
+    <string name="cal_custom">Ngày nhắc hằng năm (MM-DD)</string>
 </resources>

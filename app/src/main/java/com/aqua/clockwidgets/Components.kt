@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 
 enum class Symbol {
+    SUN, CALENDAR,
     HOME,
     EXPLORE,
     WIDGETS,
@@ -54,6 +55,8 @@ fun Glyph(icon: Symbol, label: String? = null, tint: Color = LocalContentColor.c
             fun ring(r: Float, x: Float = 12f, y: Float = 12f) =
                 drawCircle(tint, r, Offset(x, y), style = stroke)
             when (icon) {
+                Symbol.SUN -> { ring(5f); for(i in 0..7) { val a=i*Math.PI/4;val x=kotlin.math.cos(a).toFloat(); val y=kotlin.math.sin(a).toFloat();line(12+8*x,12+8*y,12+10*x,12+10*y) } }
+                Symbol.CALENDAR -> { drawRoundRect(tint,Offset(3f,5f),Size(18f,16f),androidx.compose.ui.geometry.CornerRadius(4f),stroke); line(3f,10f,21f,10f); line(8f,3f,8f,7f); line(16f,3f,16f,7f); line(9f,15f,14f,15f) }
                 Symbol.HOME -> {
                     ring(9.4f)
                     line(12f, 6.5f, 12f, 12f)

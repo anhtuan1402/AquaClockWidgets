@@ -269,4 +269,21 @@
     <string name="digit_zero">Leading zero for hours</string>
     <string name="next_digits">Switch to %1$s</string>
     <string name="digit_note">Preview shows the home screen widget. In Desk clock, tap the style name to cycle through four hand-drawn styles with hours and minutes.</string>
+    <string name="almanac">Calendar</string>
+    <string name="forecast">Weather</string>
+    <string name="cal_prev">Previous period</string>
+    <string name="cal_next">Next period</string>
+    <string name="cal_now">Today</string>
+    <string name="cal_jump">Go to date</string>
+    <string name="cal_lunar">Lunar date</string>
+    <string name="cal_full">Full moon</string>
+    <string name="cal_new">New moon</string>
+    <string name="cal_week">Week</string>
+    <string name="cal_month">Month</string>
+    <string name="cal_note">Private note on this device</string>
+    <string name="cal_leap">Lunar leap month</string>
+    <string name="cal_mon">Start on Monday</string>
+    <string name="cal_civil">Show Gregorian holidays</string>
+    <string name="cal_error">Enter a valid date from 1900 to 2100</string>
+    <string name="cal_custom">Annual reminder (MM-DD)</string>
 </resources>
