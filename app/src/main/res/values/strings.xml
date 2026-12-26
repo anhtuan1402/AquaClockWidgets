@@ -242,4 +242,6 @@
     <string name="group_atmosphere">Atmosphere</string>
     <string name="group_petal">Petal</string>
     <string name="group_journal">Journal</string>
+    <string name="editor_live">Live widget preview</string>
+    <string name="editor_palette">Color stories</string>
 </resources>

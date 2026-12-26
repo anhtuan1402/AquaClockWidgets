@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment as Align
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
@@ -192,14 +193,11 @@ fun Editor(
             verticalAlignment = Align.CenterVertically,
         ) {
             IconButton(back) { Glyph(Symbol.BACK, stringResource(R.string.back)) }
-            Text(
-                name,
-                Modifier.weight(1f),
-                fontWeight = FontWeight.Bold,
-                fontSize = 19.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Column(Modifier.weight(1f)) {
+                Text(name, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.editor_live), style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             IconButton({ history = history.undo() }, enabled = history.past.isNotEmpty()) {
                 Glyph(Symbol.UNDO, stringResource(R.string.undo))
             }
@@ -241,21 +239,26 @@ fun Editor(
             val preview: @Composable (Modifier) -> Unit = { mod ->
                 Box(
                     mod.padding(horizontal = 16.dp, vertical = 6.dp)
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(
-                            if (c.surface == SurfaceMode.CLEAR) Color(0xff596e78)
-                            else MaterialTheme.colorScheme.surfaceContainer
-                        )
-                        .padding(12.dp),
+                        .clip(RoundedCornerShape(32.dp))
+                        .background(Brush.linearGradient(
+                            if (c.surface == SurfaceMode.CLEAR) listOf(Color(0xff688195), Color(0xff30364a))
+                            else listOf(MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.colorScheme.surfaceVariant)))
+                        .padding(22.dp),
                     contentAlignment = Align.Center,
                 ) {
                     ClockPreview(c, size, Modifier.fillMaxSize(), true)
+                    Surface(Modifier.align(Align.BottomEnd), shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = .94f)) {
+                        Text("${size.w} × ${size.h} dp", Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            style = MaterialTheme.typography.labelSmall)
+                    }
                 }
             }
             val controls: @Composable (Modifier) -> Unit = { mod ->
                 val scroll = rememberScrollState()
                 LaunchedEffect(group) { scroll.scrollTo(0) }
-                Column(mod.padding(horizontal = 16.dp)) {
+                Column(mod.clip(RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow).padding(horizontal = 16.dp, vertical = 8.dp)) {
                     Row(
                         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -299,6 +302,7 @@ fun Editor(
                                     OptionRow(R.string.desk, stringResource(R.string.desk_help)) {
                                         desk = true
                                     }
+                                if (!caps.dynamicActive) StudioPaletteStrip(c, ::change)
                                 Style(c, caps, ::change)
                             }
                             1 -> {
@@ -412,7 +416,7 @@ fun Editor(
                 Column {
                     preview(
                         Modifier.fillMaxWidth()
-                            .height((this@BoxWithConstraints.maxHeight * .38f).coerceAtMost(260.dp))
+                            .height((this@BoxWithConstraints.maxHeight * .44f).coerceAtMost(310.dp))
                     )
                     controls(Modifier.weight(1f))
                 }
@@ -431,7 +435,7 @@ fun Editor(
             Button(
                 { submit(c) },
                 Modifier.weight(1f),
-                contentPadding = PaddingValues(8.dp),
+                contentPadding = PaddingValues(12.dp),
                 enabled = !importing,
             ) {
                 Text(stringResource(if (id > 0) R.string.apply_widget else R.string.add))
@@ -604,5 +608,34 @@ private fun ColorRow(title: Int, value: Int, select: (Int) -> Unit) {
             },
             dismissButton = { Cmd(R.string.cancel) { open = false } },
         )
+    }
+}
+
+
+/** One action preserves typography, face ID, details, time and undo history. */
+@Composable
+private fun StudioPaletteStrip(c: Config, change: (Config) -> Unit) {
+    Heading(R.string.editor_palette)
+    val palettes = remember { listOf("lens", "pebble", "sundial", "terminal", "aurora", "lotus", "folio2").map { Catalog[it] } }
+    LazyRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        items(palettes, key = { it.id }) { palette ->
+            val active = c.bg == palette.background.toInt() && c.ink == palette.foreground.toInt() &&
+                c.accent == palette.highlight.toInt()
+            Column(Modifier.width(76.dp).clip(RoundedCornerShape(18.dp))
+                .selectable(active, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = {
+                    change(c.copy(bg = palette.background.toInt(), ink = palette.foreground.toInt(),
+                        accent = palette.highlight.toInt(), end = StudioFaces.gradients[palette.id]?.toInt()
+                            ?: palette.background.toInt(), dynamic = false))
+                }).padding(4.dp), horizontalAlignment = Align.CenterHorizontally) {
+                Row(Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(16.dp))
+                    .border(if (active) 2.dp else 0.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp))) {
+                    Box(Modifier.weight(2f).fillMaxHeight().background(Color(palette.background)))
+                    Box(Modifier.weight(1f).fillMaxHeight().background(Color(palette.foreground)))
+                    Box(Modifier.weight(1f).fillMaxHeight().background(Color(palette.highlight)))
+                }
+                Text(stringResource(palette.name), style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
     }
 }

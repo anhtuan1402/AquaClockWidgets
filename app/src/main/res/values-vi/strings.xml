@@ -241,4 +241,6 @@
     <string name="group_atmosphere">Khí quyển</string>
     <string name="group_petal">Cánh hoa</string>
     <string name="group_journal">Tạp chí</string>
+    <string name="editor_live">Xem trước widget trực tiếp</string>
+    <string name="editor_palette">Bộ màu phối sẵn</string>
 </resources>
