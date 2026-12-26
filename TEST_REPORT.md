@@ -367,3 +367,14 @@ zone, midnight, 12/24 hour changes and launcher-specific sizing.
 - Phase 43 — Schedule shared weather refresh and independent offline day transitions. Source checks passed. Scheduling is inexact and real power and Doze tests are pending.
 
 - Phase 44 — Exercise panel bounds, forecast parsing, DST and city isolation and add device capture tests. Run 51984744745 passed 26 JVM tests but failed Compose resource lint. Use localized state in the location callback. CI rerun pending.
+
+### Calendar and forecast integration
+
+Phase 44 source 3a2d13c4e23f376fed32dd43aa82cdcef011ba53 passed
+run 51985400801 with 32/32 JVM tests and zero lint errors. Debug and
+release reported version advisories for Gradle and AndroidX WorkManager.
+Both APKs, unsigned bundle and mapping matched the CI SHA-256 manifest.
+The calendar generator and vector proof scripts were run independently.
+See [device and commercial gates](docs/qa/phase45.md).
+
+- Phase 45 — Review release gates, daylight arc, weather surfaces and eleven responsive size choices. Phase 44 passed 32 JVM tests. Follow-up build required. Beta pending hardware and live provider verification.

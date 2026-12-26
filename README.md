@@ -1,9 +1,9 @@
 # Aqua Clock Widgets
 
-> Hardening branch: source checkpoints for Phases 11–17; build and device QA
-> remain pending. See [PROGRESS.md](PROGRESS.md) and [release readiness](docs/qa/phase17-release-checklist.md).
+> Beta on production-hardening. [New widget catalog](docs/panels.md) · [Test evidence](TEST_REPORT.md) · [Resume development](HANDOFF.md).
+> Weather uses a non-commercial endpoint. Do not publish this build.
 
-An offline home-screen clock studio for Android 11 through 17. The app uses
+An offline-first clock, calendar and optional weather studio for Android 11 through 17. The app uses
 Kotlin, Compose, Material 3 and framework AppWidgets. Package
 `com.aqua.clockwidgets`, version 1.0.0 (1).
 
@@ -14,6 +14,25 @@ Kotlin, Compose, Material 3 and framework AppWidgets. Package
   <img src="docs/qa/home-vi.png" width="235" alt="Vietnamese home screen in dark mode">
   <img src="docs/qa/release3.png" width="235" alt="Three independent clocks on Android 17">
 </p>
+
+## Weather and lunar calendar
+
+- Open **Weather**, read the optional service disclosure and enable it. Search
+  for a city or use one-time approximate location. Pick a result. Tap an hour
+  or day for details. Swipe through 24/48/72 hours or choose 7/10/14 days.
+  Coverage depends on available data. Near DST, hourly instants follow the
+  named zone. Daily aggregates retain the provider time boundaries.
+- Open **Calendar** for Vietnamese UTC+7 dates, Can Chi, solar terms and
+  reminders. **Go to date** accepts Gregorian or lunar YYYY-MM-DD. Traditional
+  festivals are informational. This is not an official day-off calendar.
+- Open **Explore → Smart panels**. Choose Vietnam today for time, dual dates,
+  weather and upcoming hours. Use a tall size. Pick **Widget sections** for
+  ordering and local overrides. On legacy digital clocks use **Details →
+  Combine with other information**. Remove the combination to restore old
+  placement. A wide month panel supports previous, today and next controls.
+- The clock time can use a custom zone. The calendar follows Vietnam and
+  weather follows the selected place. Network timing is subject to Android
+  scheduling. Use the timestamp to judge freshness. See [privacy](PRIVACY_POLICY.md).
 
 ## Use the app
 
@@ -107,4 +126,4 @@ Play track before production rollout. Increment versionCode for subsequent uploa
 
 ## Aqua Studio redesign (production-hardening)
 
-76 source catalog faces across 15 collections. Seven new original collections and an editorial app interface are under verification. See [design direction](docs/design/aqua-studio.md), [redesign QA](docs/qa/studio-visual.md) and [account handoff](HANDOFF.md). Historical screenshots above do not represent the redesigned build.
+140 source catalog entries across 18 collections. Seven new original collections and an editorial app interface are under verification. See [design direction](docs/design/aqua-studio.md), [redesign QA](docs/qa/studio-visual.md) and [account handoff](HANDOFF.md). Historical screenshots above do not represent the redesigned build.

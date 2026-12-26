@@ -156,3 +156,9 @@ launcher, visual approval and power measurements remain open. See HANDOFF.md.
 - Phase 43 — Schedule shared weather refresh and independent offline day transitions. Source checks passed. Scheduling is inexact and real power and Doze tests are pending.
 
 - Phase 44 — Exercise panel bounds, forecast parsing, DST and city isolation and add device capture tests. Run 51984744745 passed 26 JVM tests but failed Compose resource lint. Use localized state in the location callback. CI rerun pending.
+
+Run 51985400801 verified Phase 44. Phase 45 adds a daylight arc, weather
+artwork, lifecycle-aware time labels, 11 size choices, bilingual privacy
+updates and the 64-entry panel index. See docs/qa/phase45.md for gaps.
+
+- Phase 45 — Review release gates, daylight arc, weather surfaces and eleven responsive size choices. Phase 44 passed 32 JVM tests. Follow-up build required. Beta pending hardware and live provider verification.

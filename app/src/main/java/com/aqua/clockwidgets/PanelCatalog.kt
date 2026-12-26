@@ -132,9 +132,10 @@ fun arrange(c:Config,w:Int,h:Int):List<Cell> {
             mod in listOf(Module.HOURLY,Module.DAILY,Module.RANGE,Module.WEEK,Module.RAIN) -> 2.4f
             mod==Module.WEATHER && style!=Pattern.STRIP -> 1.8f
             else -> 1f
-        } * (p.weights[mod] ?: 100)/100f
+        } * (if (columns==2 && !lead) rowParts.drop(r*2).take(2).map {p.weights[it] ?: 100}.average().toFloat()
+            else (p.weights[mod] ?: 100).toFloat())/100f
     }
-    val left=if(lead) (w*.53f).toInt() else 0
+    val left=if(lead) (w*(.53f+((p.weights[shown.first()] ?: 100)-100)*.003f)).toInt() else 0
     val out=mutableListOf<Cell>()
     if(lead) out.add(Cell(shown.first(),0,0,left-gap/2,h))
     var y=0

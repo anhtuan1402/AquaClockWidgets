@@ -145,3 +145,13 @@ path styles are for Desk. The home screen uses live TextClock approximations.
 - Phase 43 — Schedule shared weather refresh and independent offline day transitions. Source checks passed. Scheduling is inexact and real power and Doze tests are pending.
 
 - Phase 44 — Exercise panel bounds, forecast parsing, DST and city isolation and add device capture tests. Run 51984744745 passed 26 JVM tests but failed Compose resource lint. Use localized state in the location callback. CI rerun pending.
+
+## Continuing the 140-entry beta
+Read docs/panels.md and docs/qa/phase45.md. Older instructions about
+offline-only behavior apply to the clocks and calendar. Optional weather
+uses Open-Meteo development endpoints. Keep networking behind opt-in.
+Do not enable emulator jobs. No merging, store publishing or key generation.
+Keep source and forecast fixtures separate. No live provider or physical
+device test is certified. Check the last Android source run before resuming.
+
+- Phase 45 — Review release gates, daylight arc, weather surfaces and eleven responsive size choices. Phase 44 passed 32 JVM tests. Follow-up build required. Beta pending hardware and live provider verification.

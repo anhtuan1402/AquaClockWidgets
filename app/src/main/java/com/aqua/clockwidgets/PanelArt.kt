@@ -12,6 +12,7 @@ import kotlin.math.*
 
 class PanelArt(val context:Context,val c:Config,val locale:Locale) {
     private var ink=c.ink
+    private val local=androidx.core.content.ContextCompat.getContextForLanguage(context)
     val p=c.panel
     val style=PanelCatalog.specs[c.face]?.pattern ?: Pattern.STACK
     val vi=locale.language=="vi"
@@ -72,7 +73,8 @@ class PanelArt(val context:Context,val c:Config,val locale:Locale) {
             else when(cell.part) {
                 Module.BATTERY -> {
                     val level=context.getSystemService(BatteryManager::class.java)?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-                    pair(context.getString(R.string.battery),level?.takeIf {it in 0..100}.percent())
+                    val stamp=Instant.ofEpochSecond(now).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm",locale))
+                    pair((if(vi) "Pin · " else "Battery · ")+stamp,level?.takeIf {it in 0..100}.percent())
                 }
                 Module.NOTE -> title(p.note)
                 else -> drawDates(cell.part)
@@ -99,7 +101,7 @@ class PanelArt(val context:Context,val c:Config,val locale:Locale) {
             if(mod==p.parts.firstOrNull {it in Panel.weatherParts}) {
                 val iw=min(w*.32f,h)
                 weatherArt.draw(canvas,0f,(h-iw)/2,iw,null,true,p.icon,ink)
-                label(context.getString(R.string.wx_empty),(w+iw)/2,h/2,w-iw,h)
+                label(local.getString(R.string.wx_empty),(w+iw)/2,h/2,w-iw,h)
             }
             return
         }
@@ -109,8 +111,8 @@ class PanelArt(val context:Context,val c:Config,val locale:Locale) {
         val days=f.daily(now).take(p.days)
         val stale=f.stale(now)
         val stamp=f.at(f.fetched).format(DateTimeFormatter.ofPattern("d/M HH:mm",locale))
-        if(mod==p.parts.firstOrNull {it in Panel.weatherParts} && (stale || h>=74)) {
-            val value=if(stale) (if(vi)"Đã lưu " else "Saved ")+stamp else "Open-Meteo · "+f.clock(f.fetched)
+        if(mod==p.parts.firstOrNull {it in Panel.weatherParts}) {
+            val value=if(stale) (if(vi)"Đã lưu " else "Saved ")+stamp else if(w>=116) "Open-Meteo · "+f.clock(f.fetched) else f.clock(f.fetched)
             val sh=min(13f,h*.27f)
             h-=sh
             label(value,w/2,h+sh/2,w,sh,c.accent)
@@ -137,13 +139,13 @@ class PanelArt(val context:Context,val c:Config,val locale:Locale) {
                 if(show)label(sky+extra,(w+iw)/2,h*.84f,w-iw,h*.3f,c.accent)
             }
             Module.AIR -> dial("US AQI",f.air?.aqi?.toString() ?: "—",f.air?.aqi?.div(300f))
-            Module.WIND -> dial((current.direction?.let {"$it°"} ?: context.getString(R.string.wx_wind)),current.wind.speed(us),null,current.direction)
-            Module.HUMIDITY -> pair(context.getString(R.string.wx_humidity),current.humidity.percent())
-            Module.DETAILS -> pair(context.getString(R.string.wx_feel)+" "+current.feel.temp(us),current.pressure.unit(" hPa"))
+            Module.WIND -> dial((current.direction?.let {"$it°"} ?: local.getString(R.string.wx_wind)),current.wind.speed(us),null,current.direction)
+            Module.HUMIDITY -> pair(local.getString(R.string.wx_humidity),current.humidity.percent())
+            Module.DETAILS -> pair(local.getString(R.string.wx_feel)+" "+current.feel.temp(us),current.pressure.unit(" hPa"))
             Module.UV -> dial("UV max",day?.uv.unit(""),day?.uv?.toFloat()?.div(11f))
             Module.SUN -> {
                 val sunrise=day?.rise;val sunset=day?.set
-                dial(context.getString(R.string.wx_sun),f.clock(sunrise)+" · "+f.clock(sunset),
+                dial(local.getString(R.string.wx_sun),f.clock(sunrise)+" · "+f.clock(sunset),
                     if(sunrise!=null && sunset!=null && sunset>sunrise)(now-sunrise).toFloat()/(sunset-sunrise) else null)
             }
             Module.RANGE, Module.DAILY -> {
@@ -251,7 +253,7 @@ class PanelArt(val context:Context,val c:Config,val locale:Locale) {
                 shape.arcTo(narrow,90f,if(phase>0) -180*sign else 180*sign)
                 shape.close();canvas.drawPath(shape,brush)
                 val next=VietCalendar.next(today,full=true)
-                label(context.getString(R.string.cal_full),w*.72f,y*.56f,w*.52f,h*.37f)
+                label(local.getString(R.string.cal_full),w*.72f,y*.56f,w*.52f,h*.37f)
                 label(next.format(DateTimeFormatter.ofPattern("d MMM",locale)),w*.72f,y*1.4f,w*.52f,h*.42f,c.accent,true)
             }
             Module.WEEK,Module.MONTH -> {

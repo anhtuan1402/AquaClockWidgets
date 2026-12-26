@@ -8,7 +8,7 @@ generate production signing keys or store secrets.
 
 - Native Android, namespace and application ID `com.aqua.clockwidgets`, min SDK 30,
   target SDK 37 and compile SDK 37.2. Use the included Gradle wrapper, Kotlin DSL, version catalog
-  and stable compatible dependencies. Keep the app offline with minimal permissions.
+  and stable compatible dependencies. Keep clock and lunar features offline. Weather is optional with minimal permissions. Keep GitHub Actions emulator-free.
 - Organize the app module by responsibility. Keep time, layout and schema logic
   testable on the JVM. Pass dependencies explicitly. Keep Android-specific I/O
   outside the renderer. Use structured coroutines, Flow and lifecycle-aware collection.

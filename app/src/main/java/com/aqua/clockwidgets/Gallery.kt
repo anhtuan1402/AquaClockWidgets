@@ -410,9 +410,7 @@ private fun TodayStrip(weather:()->Unit, calendar:()->Unit) {
     val prefs by repo.settings.collectAsState()
     val rev by repo.revision.collectAsState()
     val f=remember(rev,prefs) {repo.cached()}
-    val now by produceState(java.time.Instant.now().epochSecond) {
-        while(true) { value=java.time.Instant.now().epochSecond;kotlinx.coroutines.delay(60000) }
-    }
+    val now=visibleWeatherTime(rev)
     Surface(shape=RoundedCornerShape(26.dp),color=MaterialTheme.colorScheme.surfaceContainerHigh) {
         Row(Modifier.fillMaxWidth().padding(8.dp),verticalAlignment=Align.CenterVertically) {
             Column(Modifier.weight(1.2f).clickable(onClick=calendar).padding(8.dp)) {

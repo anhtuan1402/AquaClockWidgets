@@ -212,6 +212,16 @@ data class Face(
 
     fun supports(w: Int, h: Int) =
         when {
+            panelSpec != null -> {
+                val sections = panelSpec!!.parts
+                when {
+                    Module.MONTH in sections -> w>=144 && h>=if(sections.size>1) 212 else 144
+                    sections.size>3 -> w>=200 && h>=144
+                    sections.any { it in listOf(Module.DAILY,Module.HOURLY,Module.RANGE,Module.WEEK,Module.RAIN) } -> w>=140 && h>=68
+                    sections.size>1 -> w>=112 && h>=68
+                    else -> w>=60 && h>=48
+                }
+            }
             id == "words" -> w >= 144 && h >= 68
             id in setOf("bits", "pulse", "flap", "column") -> minOf(w, h) >= 80
             analog -> minOf(w, h) >= 60
@@ -676,7 +686,7 @@ object ClockTime {
 
 data class Box(val w: Int, val h: Int)
 
-val commonSizes = listOf(1 to 1, 2 to 1, 2 to 2, 3 to 2, 4 to 1, 4 to 2, 4 to 4)
+val commonSizes = listOf(1 to 1, 2 to 1, 2 to 2, 3 to 2, 4 to 1, 4 to 2, 4 to 4, 3 to 1, 4 to 3, 5 to 2, 5 to 3)
 
 fun sizeFor(cells: Pair<Int, Int>) = Box(cells.first * 76 - 8, cells.second * 76 - 8)
 

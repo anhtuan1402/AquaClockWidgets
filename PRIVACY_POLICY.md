@@ -6,9 +6,23 @@ against the signed build and the store listing.
 
 ## English
 
-Aqua Clock Widgets works without an account. The app has no internet permission,
-tracking, advertising or analytics SDKs. It does not send personal data to the
-publisher or sell data.
+Aqua Clock Widgets works without an account, advertising or analytics SDKs.
+Clocks and Vietnamese lunar calculations work offline. Weather starts disabled.
+If enabled, city searches go to Open-Meteo geocoding. Forecast and air requests
+send coordinates to Open-Meteo over HTTPS, including scheduled refreshes. The
+provider also receives the network address, requested fields and app identifier.
+See [provider privacy information](https://open-meteo.com/en/terms).
+You can search without granting location access. One-time location uses
+Android approximate location, rounded to two decimals. No background location
+tracking is requested. Automatic updates reuse the saved coordinates.
+Disable weather to remove saved places and cached forecasts. Revoking permission
+alone does not erase saved places. Requests already sent cannot be withdrawn.
+
+Calendar notes and annual reminders are private app preferences. Clear an entry
+and save to delete it. A notes widget can display private text on the home screen.
+Notes, weather coordinates and forecasts are outside the JSON and system backup.
+Panel text you type and the city reference ID are part of the widget configuration
+and may be exported. Re-select the city if it is missing after import.
 
 The app stores your preferences, favorite designs, preset names, widget
 configurations and selected time zones in private app storage. It reads the
@@ -35,9 +49,23 @@ exports and system backups separately.
 
 ## Tiếng Việt
 
-Aqua Clock Widgets không yêu cầu tài khoản. Ứng dụng không có quyền Internet,
-không tích hợp quảng cáo, theo dõi hay phân tích. Ứng dụng không gửi dữ liệu
-cá nhân cho nhà phát hành và không bán dữ liệu.
+Aqua Clock Widgets không yêu cầu tài khoản, không tích hợp SDK quảng cáo hoặc
+phân tích. Đồng hồ và lịch âm chạy ngoại tuyến. Thời tiết mặc định tắt.
+Khi bạn bật thời tiết, ứng dụng gửi từ khóa tìm thành phố đến Open-Meteo.
+Khi tải dự báo và chất lượng không khí, kể cả cập nhật theo lịch, ứng dụng gửi
+tọa độ qua HTTPS. Nhà cung cấp nhận địa chỉ mạng, trường dữ liệu và mã ứng dụng.
+[Xem điều khoản của nhà cung cấp](https://open-meteo.com/en/terms).
+Bạn có thể tìm tên thành phố mà không cấp quyền định vị. Nếu bạn chọn định vị
+một lần, ứng dụng lấy vị trí gần đúng và làm tròn đến hai chữ số thập phân.
+Ứng dụng không xin quyền theo dõi vị trí nền. Lịch làm mới dùng tọa độ đã lưu.
+Tắt thời tiết để xóa các địa điểm và dự báo. Thu hồi quyền định vị không xóa
+địa điểm đã lưu. Yêu cầu đã gửi đi không thể thu hồi.
+
+Ghi chú lịch và nhắc hằng năm lưu riêng trên máy. Xóa nội dung rồi lưu để bỏ
+ghi chú. Tiện ích ghi chú có thể hiện nội dung riêng tư trên màn hình chính.
+Ghi chú lịch, tọa độ và dự báo không nằm trong JSON hoặc sao lưu hệ thống.
+Chữ tự nhập trong widget và mã tham chiếu thành phố có thể được xuất trong
+cấu hình. Chọn lại thành phố nếu thiếu địa điểm sau khi nhập.
 
 Ứng dụng lưu cài đặt, mẫu yêu thích, tên mẫu, cấu hình tiện ích và múi giờ
 trong bộ nhớ riêng. Ứng dụng đọc giờ hệ thống và cài đặt hiển thị để hiện đồng

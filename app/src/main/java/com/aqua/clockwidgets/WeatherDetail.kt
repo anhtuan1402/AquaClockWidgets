@@ -129,6 +129,7 @@ fun ForecastDetail(f:Forecast,s:WeatherPrefs,now:Long) {
         stringResource(R.string.wx_dew) to h.dew.temp(us),stringResource(R.string.wx_vis) to h.visibility.unit(" m"),
         "UV" to h.uv.unit("")))
     if(detail!=null) {
+        daily.firstOrNull()?.let { DayArc(f,it,now) }
         Heading(R.string.wx_days) { Pick(listOf("7","10","14"),listOf(7,10,14).indexOf(days)) { days=listOf(7,10,14)[it];dIndex=0 } }
         val lo=daily.mapNotNull{it.low}.minOrNull() ?: 0.0
         val range=((daily.mapNotNull{it.high}.maxOrNull() ?: lo)-lo).coerceAtLeast(1.0)

@@ -14,6 +14,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment as Align
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -22,6 +23,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.Instant
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import java.time.format.DateTimeFormatter
 import kotlin.math.round
 import kotlinx.coroutines.*
@@ -65,9 +69,7 @@ fun WeatherScreen() {
     var result by remember { mutableStateOf(emptyList<Place>()) }
     var remove by remember { mutableStateOf<Place?>(null) }
     val forecast=remember(prefs,rev) { repo.cached() }
-    val now by produceState(Instant.now().epochSecond,rev) {
-        while(true) { value=Instant.now().epochSecond; delay(60000) }
-    }
+    val now=visibleWeatherTime(rev)
     fun load(action:suspend ()->Unit) {
         if(busy) return
         busy=true
@@ -125,7 +127,7 @@ fun WeatherScreen() {
                 val p=f.current
                 val palette=skyColors(p.code,p.day!=false,prefs.theme)
                 Column(Modifier.fillMaxWidth().background(Brush.linearGradient(palette),RoundedCornerShape(32.dp))
-                    .border(1.dp,Color.White.copy(alpha=.28f),RoundedCornerShape(32.dp)).padding(20.dp)) {
+                    .clip(RoundedCornerShape(32.dp)).skyScene(p,prefs.theme).border(1.dp,Color.White.copy(alpha=.28f),RoundedCornerShape(32.dp)).padding(20.dp)) {
                     if(f.stale(now)) Text(stringResource(R.string.wx_stale),color=Color(0xffffde87))
                     Row(verticalAlignment=Align.CenterVertically) {
                         Text(p.temp.temp(prefs.imperial),Modifier.weight(1f),color=Color.White,fontSize=64.sp,lineHeight=76.sp)
@@ -186,4 +188,18 @@ fun WeatherScreen() {
             remove=null;q="";result=emptyList();error=0
         }
     }
+}
+
+@Composable
+fun visibleWeatherTime(revision:Long):Long {
+    val owner=LocalLifecycleOwner.current
+    val indicated by produceState(Instant.now().epochSecond,owner,revision) {
+        owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while(true) {
+                value=Instant.now().epochSecond
+                delay(60000L - System.currentTimeMillis()%60000L)
+            }
+        }
+    }
+    return indicated
 }

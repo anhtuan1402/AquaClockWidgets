@@ -1,0 +1,20 @@
+# Phase 45 · beta release review
+
+## Evidence
+
+- [Run 51985400801](https://github.com/anhtuan1402/AquaClockWidgets/actions/runs/51985400801) verified the Phase 44 implementation. The Android test APK was compiled only. The project runs no emulator job.
+- Source analysis found 76 prior entries and 64 additional IDs. They include 24 weather, 16 calendar and 24 combined compositions. Different layout/module combinations are not evidence that every composition looks distinct on every host.
+- Run `python tools/panel_proof.py /tmp/aqua-proof` for the bilingual index and four SVG design plates. Reviewed the sketches on a dark canvas. Fixed times and weather are illustrative, drawn outside the app. They omit host font differences and simplify sublayouts, data labels and conditions. Detailed composites are crowded at small sizes. Review the real launcher before approval.
+- Offline lunar dates are calculated using fixed UTC+7. Run `python tools/vietnam_calendar.py` to regenerate and check coverage. The generator and JVM tests validate anchors and internal consistency, not every historical almanac. See [Vietnamese calendar conventions](https://xemamlich.uhm.vn/vncal_en.html), [Lunar New Year comparison](https://canchilab.com/lunar-new-year-dates/) and [2030 civil date](https://lichviet.app/lich-am-2030). The 2030 date is February 2 under the Vietnamese convention. Near-midnight events and approximate solar terms need independent accuracy review.
+- Hourly inspection, daily comparisons and city management were informed by [Apple](https://support.apple.com/guide/iphone/check-the-weather-iph1ac0b35f/ios), [Pixel](https://support.google.com/pixelphone/answer/15266029) and [Samsung](https://www.samsung.com/us/support/answer/ANS10007276/) support material. No vendor assets are included.
+- Provider references include [forecast](https://open-meteo.com/en/docs), [air](https://open-meteo.com/en/docs/air-quality-api), [search](https://open-meteo.com/en/docs/geocoding-api) and [terms](https://open-meteo.com/en/terms). Current weather is modeled. AQI uses the US scale. The provider may omit metrics or have a shorter horizon. No air history or alert service is implied.
+
+## Blocked before publication
+
+- Exercise real search, permission denial, nearby coordinates, opt-out, 429 and offline recovery on a test phone. Verify city changes and one request group per distinct city, regional data availability, stale labels and actual scheduling. Only fixtures have been tested. A live provider request was unavailable from the development environment.
+- On an isolated device, load a non-private test city and diary. Run PanelSheetTest to produce sky-icons.png and panel sheets under the application cache. Test home placement separately. Check day and night, English and Vietnamese, TalkBack, 200% font size, narrow widgets, split screen and rotation. Take captures of Android 11 through 17 and OEM launchers. Verify resizing, simultaneous locations, month paging and reset, restart, process death, DST, midnight in Vietnam and WorkManager delays in Doze. Use the owner-approved device environment only.
+- Check manual refresh, system battery saver, network persistence, update latency, frame times, RAM, binder payloads and power draw on hardware. The code has no continuous effect animation. No battery or frame-time target has been certified.
+- Confirm the disclosure and terms of each provider, publisher identity, public privacy URL, store Data Safety form and a commercial weather deployment before releasing. Never bundle production secrets. Debug certificates can differ between CI jobs. Save local designs before uninstall. Notes, weather data and photos are excluded from portable exports.
+- Remaining product work includes richer foreground motion, per-section drag handles, more fine-grained clock typography and date formatting, configurable day colors, per-widget network cadence and artwork review. Section reordering currently uses accessible controls. Network cadence is shared and best effort.
+
+Keep main untouched and production signing disabled.
