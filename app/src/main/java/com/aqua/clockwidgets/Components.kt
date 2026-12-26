@@ -3,6 +3,8 @@ package com.aqua.clockwidgets
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -268,15 +270,20 @@ fun ZoneChoice(zone: String, change: (String) -> Unit) {
                                     .filter { it.replace('_', ' ').contains(q, true) }
                                     .sorted()
                         }
-                    LazyColumn(Modifier.weight(1f)) {
-                        items(zones) { key ->
+                    LazyColumn(Modifier.weight(1f).selectableGroup()) {
+                        items(zones, key = { it }) { key ->
                             Text(
                                 key.ifEmpty { system },
                                 Modifier.fillMaxWidth()
-                                    .clickable {
-                                        change(key)
-                                        show = false
-                                    }
+                                    .selectable(
+                                        selected = key == zone,
+                                        role = Role.RadioButton,
+                                        onClick = {
+                                            change(key)
+                                            show = false
+                                        },
+                                    )
+                                    .heightIn(min = 48.dp)
                                     .padding(vertical = 16.dp),
                                 color =
                                     if (key == zone) MaterialTheme.colorScheme.primary

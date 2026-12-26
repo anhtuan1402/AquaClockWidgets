@@ -207,4 +207,5 @@
         <item quantity="other">%d designs</item>
     </plurals>
     <string name="widget_fallback">A simpler live clock was installed. Your design is saved; open the app to retry.</string>
+    <string name="wallpaper_contrast_hint">Check text and hands against the actual wallpaper or photo.</string>
 </resources>

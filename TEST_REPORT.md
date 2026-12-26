@@ -213,3 +213,13 @@ per-widget publication isolation, fallback time format and retry behavior.
 Added LifecycleOptionsTest and restoration cases. Tests are not executed.
 The [device matrix and checklist](docs/qa/phase15-device-matrix.md) retains
 every unverified API and OEM launcher as NOT TESTED.
+
+## Phase 16 accessibility and security checkpoint (source only)
+
+Source fixes include cancellation-safe storage, atomic photo publication,
+explicit action allowlisting, improved contrast warnings and selection semantics.
+Added invalid-image regression (not run). `python tools/check_source_contracts.py`
+passed: resource XML/EN-VI parity, source permission allowlist, private components,
+and updatePeriodMillis=0. See [the review and risk register](docs/qa/phase16-review.md).
+No TalkBack, merged release manifest, dependency vulnerability scan, R8 or
+device security regression was executed.

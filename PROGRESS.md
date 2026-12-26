@@ -61,6 +61,19 @@ Working branch: `production-hardening`; main remains untouched.
 - Added size/restore regression definitions and an Android/OEM device matrix.
   No new device or instrumentation tests ran.
 
+## Phase 16 — security/accessibility checkpoint (NOT COMPLETE)
+
+- Avoid resetting DataStore on cancellation, handle pending media and startup
+  maintenance failures, and publish normalized photos via a temporary file.
+- Restrict external actions to supported explicit choices; avoid nullable
+  document stream assertions and preserve coroutine cancellation.
+- Added contrast guidance, accessible selected palette and zone states, and
+  reduced redundant gallery preview focus.
+- Static source contracts PASS (all resource XML, EN/VI parity, manifest
+  permission allowlist, private components and periodic update interval).
+- Risk register and unexecuted invalid-image regression added. Manual TalkBack,
+  dependency review, merged manifest, R8 and adversarial device tests remain.
+
 ## Current verification environment
 
 Cloud Linux, JDK 21.0.13.1; no Android SDK, adb, emulator/KVM, or cached Gradle

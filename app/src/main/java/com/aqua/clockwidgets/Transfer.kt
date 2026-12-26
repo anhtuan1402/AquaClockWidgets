@@ -29,6 +29,8 @@ fun Context.change(block: (Library) -> Library) {
     app.scope.launch {
         try {
             app.edit(block)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             withContext(Dispatchers.Main) { app.note(R.string.save_error) }
         }
@@ -126,7 +128,7 @@ fun rememberTransfer(data: Library, onDesign: ((Config) -> Unit)? = null): Trans
                         val lib = single?.let { Codec.decode(it) } ?: data.portable(context)
                         val bytes = Codec.encode(lib).encodeToByteArray()
                         require(bytes.size <= Codec.MAX_BYTES && uri.scheme == "content")
-                        context.contentResolver.openOutputStream(uri, "wt")!!.use {
+                        requireNotNull(context.contentResolver.openOutputStream(uri, "wt")).use {
                             it.write(bytes)
                         }
                     }

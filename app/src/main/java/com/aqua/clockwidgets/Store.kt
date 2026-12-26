@@ -28,12 +28,15 @@ class AquaApp : Application() {
                     data.copy(
                         installed = data.installed.mapValues { available(it.value) },
                         presets = data.presets.map { it.copy(config = available(it.config)) },
-                        pending = data.pending.filterValues { it.created >= cutoff },
+                        pending = data.pending.filterValues { it.created in cutoff..System.currentTimeMillis() }
+                            .mapValues { (_, pending) -> pending.copy(config = available(pending.config)) },
                     )
                 }
                 prunePhotos(lib)
-            } catch (e: java.io.IOException) {
-                android.util.Log.w("Aqua", "Storage unavailable", e)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.w("Aqua", "Storage maintenance unavailable", e)
             }
         }
     }
@@ -58,6 +61,9 @@ class AquaApp : Application() {
                                     .readDocumentBytes()
                                     .decodeToString(throwOnInvalidSequence = true)
                             )
+                        } catch (e: CancellationException) {
+                            // A canceled read is not corruption and must never reset storage.
+                            throw e
                         } catch (e: Exception) {
                             if (
                                 e is java.io.IOException &&

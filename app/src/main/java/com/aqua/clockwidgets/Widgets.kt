@@ -54,15 +54,20 @@ class ExternalActionActivity : android.app.Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val action =
-            if (intent.action == Tap.ALARMS.name) Intent(AlarmClock.ACTION_SHOW_ALARMS)
-            else
-                Intent(
+            when (intent.action) {
+                Tap.ALARMS.name -> Intent(AlarmClock.ACTION_SHOW_ALARMS)
+                Tap.CALENDAR.name -> Intent(
                     Intent.ACTION_VIEW,
                     CalendarContract.CONTENT_URI.buildUpon()
                         .appendPath("time")
                         .appendPath(System.currentTimeMillis().toString())
                         .build(),
                 )
+                else -> {
+                    finish()
+                    return
+                }
+            }
         try {
             startActivity(action)
         } catch (e: ActivityNotFoundException) {
@@ -257,6 +262,8 @@ private fun BroadcastReceiver.dispatch(context: Context, block: suspend AquaApp.
     app.scope.launch {
         try {
             app.updates.withLock { app.block() }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e("Aqua", "Widget event failed", e)
         } finally {

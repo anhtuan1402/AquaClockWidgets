@@ -75,4 +75,27 @@ class StorageTest {
         }
         Unit
     }
+
+    @Test
+    fun invalidImageDoesNotCreatePrivatePhoto() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val resolver = context.contentResolver
+        val directory = java.io.File(context.filesDir, "photos")
+        val original = directory.list()?.toSet().orEmpty()
+        val uri = resolver.insert(
+            MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+            ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, UUID.randomUUID().toString() + ".png")
+                put(MediaStore.MediaColumns.MIME_TYPE, "image/png")
+            },
+        )!!
+        try {
+            resolver.openOutputStream(uri, "wt")!!.use { it.write("not a PNG".encodeToByteArray()) }
+            assertTrue(runCatching { context.copyPhoto(uri) }.isFailure)
+            assertEquals(original, directory.list()?.toSet().orEmpty())
+        } finally {
+            resolver.delete(uri, null, null)
+        }
+        Unit
+    }
 }

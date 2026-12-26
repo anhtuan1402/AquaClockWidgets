@@ -7,6 +7,7 @@ import android.net.Uri
 import java.io.File
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 suspend fun Context.copyPhoto(uri: Uri) =
@@ -19,6 +20,7 @@ suspend fun Context.copyPhoto(uri: Uri) =
                     val buffer = ByteArray(32768)
                     var count = 0
                     while (true) {
+                        ensureActive()
                         val n = input.read(buffer)
                         if (n < 0) break
                         count += n
@@ -41,8 +43,17 @@ suspend fun Context.copyPhoto(uri: Uri) =
                 }
             val directory = File(filesDir, "photos").apply { mkdirs() }
             val target = File(directory, UUID.randomUUID().toString())
-            target.outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it)) }
-            target.name
+            // Publish a photo only after a complete successful encode. A
+            // canceled/failed copy cannot leave a partial referenced JPEG.
+            val pending = File.createTempFile("photo-", ".tmp", directory)
+            try {
+                pending.outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it)) }
+                ensureActive()
+                check(pending.renameTo(target))
+                target.name
+            } finally {
+                pending.delete()
+            }
         } finally {
             source.delete()
         }

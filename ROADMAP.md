@@ -102,6 +102,7 @@ unverified release requirements remain open.
 15. [ ] Verify Android 11–17 and representative OEM launchers and widget lifecycle.
     **In progress:** hardened size parsing, restore/pin/publish fallbacks and device matrix; no new device execution.
 16. [ ] Complete accessibility, privacy, security and regression validation.
+    **In progress:** static source guardrails, safer storage/media/intent handling and semantics; manual accessibility/security regression pending.
 17. [ ] Verify release artifacts, current Play requirements and internal test readiness.
 
 No phase may be called complete until its acceptance criteria have evidence.

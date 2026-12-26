@@ -7,6 +7,8 @@ import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -457,8 +459,16 @@ private fun Style(c: Config, caps: ClockCapabilities, change: (Config) -> Unit) 
         ColorRow(if (face.analog && !legacy) R.string.minute_hand else R.string.accent, c.accent) {
             change(c.copy(accent = it))
         }
-        if (c.surface == SurfaceMode.SOLID && ColorUtils.calculateContrast(c.ink, c.bg) < 4.5)
-            Muted(stringResource(R.string.contrast))
+        val backgrounds = when (c.surface) {
+            SurfaceMode.SOLID -> listOf(c.bg)
+            SurfaceMode.GRADIENT -> listOf(c.bg, c.end)
+            else -> emptyList()
+        }
+        if (backgrounds.any { bg ->
+            listOf(c.ink, c.accent).any { ColorUtils.calculateContrast(it, bg) < 4.5 }
+        }) Muted(stringResource(R.string.contrast))
+        if (c.surface == SurfaceMode.PHOTO || c.surface == SurfaceMode.CLEAR)
+            Muted(stringResource(R.string.wallpaper_contrast_hint))
     }
     if (face.analog) {
         Heading(R.string.hand)
@@ -527,7 +537,7 @@ private fun ColorRow(title: Int, value: Int, select: (Int) -> Unit) {
             title = { Text(stringResource(title)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    FlowRow {
+                    FlowRow(Modifier.selectableGroup()) {
                         listOf(
                                 "FFFFFF",
                                 "F1E9D4",
@@ -548,8 +558,12 @@ private fun ColorRow(title: Int, value: Int, select: (Int) -> Unit) {
                                 Box(
                                     Modifier.size(48.dp)
                                         .clip(RoundedCornerShape(24.dp))
-                                        .clickable { input = code }
-                                        .semantics { contentDescription = code }
+                                        .selectable(
+                                            selected = input == code,
+                                            role = Role.RadioButton,
+                                            onClick = { input = code },
+                                        )
+                                        .semantics { contentDescription = "#$code" }
                                         .padding(5.dp)
                                         .background(
                                             Color("#$code".toColorInt()),

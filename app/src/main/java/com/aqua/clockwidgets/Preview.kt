@@ -86,6 +86,9 @@ fun ClockPreview(
             onReset = { it.clearPreview() },
             onRelease = { it.clearPreview() },
         ) { frame ->
+            frame.importantForAccessibility =
+                if (exact || desk) android.view.View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+                else android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
             val next = result.value?.getOrNull()
             if (next != null) {
                 if (frame.tag !== next) {
