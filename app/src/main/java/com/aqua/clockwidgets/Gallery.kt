@@ -16,8 +16,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment as Align
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
@@ -67,7 +65,10 @@ private fun Tile(face: Face, data: Library, edit: EditClock, modifier: Modifier 
                     .clip(RoundedCornerShape(14.dp))
                     .clickable(onClickLabel = title) { edit(c, 0, null) }
             ) {
-                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                BoxWithConstraints(Modifier.fillMaxWidth().then(
+                    if (c.surface == SurfaceMode.CLEAR) Modifier.previewBackdrop(face).padding(8.dp)
+                    else Modifier
+                )) {
                     ClockPreview(
                         c,
                         if (face.analog) Box(144, 144) else Box(148, 112),
@@ -107,9 +108,7 @@ private fun Shelf(list: List<Face>, data: Library, edit: EditClock) {
 
 @Composable
 fun Home(data: Library, edit: EditClock, explore: () -> Unit) {
-    val featured = remember {
-        listOf("lens", "pillowy", "sundial", "terminal", "aurora", "lotus", "folio2").map { Catalog[it] }
-    }
+    val featured = DigitalDrop.featured
     val pager = rememberPagerState { featured.size }
     val active = featured[pager.currentPage]
     val groups =
@@ -134,10 +133,7 @@ fun Home(data: Library, edit: EditClock, explore: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
         item {
-            Text(stringResource(R.string.studio_title), style = MaterialTheme.typography.displaySmall)
-            Text(stringResource(R.string.studio_subtitle), style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp, bottom = 12.dp))
-            Heading(R.string.featured) {
+            Heading(R.string.digital) {
                 Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     featured.indices.forEach { i ->
                         val width by animateDpAsState(if (pager.currentPage == i) 20.dp else 6.dp,
@@ -159,12 +155,13 @@ fun Home(data: Library, edit: EditClock, explore: () -> Unit) {
                 val c = face.defaults(data.settings)
                 Box(
                     Modifier.fillMaxWidth().height(254.dp).clip(RoundedCornerShape(32.dp))
-                        .background(Brush.linearGradient(listOf(Color(face.background), Color(face.highlight).copy(alpha = .25f))))
+                        .previewBackdrop(face)
                         .clickable { edit(c, 0, null) }.padding(24.dp),
                     contentAlignment = Align.Center,
                 ) {
-                    ClockPreview(c, if (face.analog) Box(192, 192) else Box(296, 152),
-                        Modifier.fillMaxSize())
+                    val square = face.id in listOf("duet", "cascade")
+                    ClockPreview(c, if (square) Box(168, 168) else Box(296, 128),
+                        Modifier.fillMaxSize().widthIn(max = 440.dp), exact = true)
                 }
             }
             Row(Modifier.padding(vertical = 10.dp), verticalAlignment = Align.CenterVertically) {
@@ -181,6 +178,14 @@ fun Home(data: Library, edit: EditClock, explore: () -> Unit) {
                     Text(stringResource(R.string.quick))
                 }
             }
+        }
+        item {
+            Heading(R.string.group_liquid) { Cmd(R.string.see_all, explore) }
+            Shelf(DigitalDrop.glass, data, edit)
+        }
+        item {
+            Heading(R.string.group_round)
+            Shelf(DigitalDrop.round, data, edit)
         }
         if (data.installed.isNotEmpty() || data.presets.isNotEmpty()) {
             item {
@@ -208,7 +213,7 @@ fun Home(data: Library, edit: EditClock, explore: () -> Unit) {
         item {
             Heading(R.string.recommended) { Cmd(R.string.see_all, explore) }
             val curated =
-                listOf("meridian", "poster", "drift", "heirloom", "pulse", "lcd", "isles", "words")
+                listOf("icefold", "terminal", "drift", "aurora", "horizon", "lcd", "poster", "words")
             Shelf(
                 (data.favorites + curated).filter { it != active.id }.take(8).map { Catalog[it] },
                 data,
@@ -251,7 +256,7 @@ fun Explore(data: Library, edit: EditClock) {
             R.string.group_round,
         )
     val list =
-        Catalog.all.filter { face ->
+        remember { DigitalDrop.featured + Catalog.all.filterNot { it.isDrop }.sortedBy { it.analog } }.filter { face ->
             val matches =
                 resources.getString(face.name).contains(query.trim(), true) ||
                     groups[face.group.ordinal + 1].contains(query.trim(), true)
@@ -275,7 +280,7 @@ fun Explore(data: Library, edit: EditClock) {
         }
     }
     LazyVerticalGrid(
-        GridCells.Adaptive(160.dp),
+        GridCells.Adaptive(142.dp),
         state = grid,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),

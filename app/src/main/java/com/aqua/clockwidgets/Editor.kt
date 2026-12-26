@@ -127,6 +127,7 @@ fun Editor(
         }
     val caps = ClockCapabilities.forConfig(c, size, Build.VERSION.SDK_INT)
     var group by rememberSaveable { mutableIntStateOf(0) }
+    var warmBackdrop by rememberSaveable { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     var saving by rememberSaveable { mutableStateOf(false) }
     var pick by rememberSaveable { mutableStateOf(false) }
@@ -241,13 +242,14 @@ fun Editor(
                 Box(
                     mod.padding(horizontal = 16.dp, vertical = 6.dp)
                         .clip(RoundedCornerShape(32.dp))
-                        .background(Brush.linearGradient(
-                            if (c.surface == SurfaceMode.CLEAR) listOf(Color(0xff688195), Color(0xff30364a))
-                            else listOf(MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.colorScheme.surfaceVariant)))
-                        .padding(22.dp),
+                        .then(if (face.isGlass || c.surface == SurfaceMode.CLEAR)
+                            Modifier.previewBackdrop(face, warmBackdrop)
+                        else Modifier.background(Brush.linearGradient(listOf(
+                            MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.colorScheme.surfaceVariant))))
+                        .padding(horizontal = 18.dp, vertical = 6.dp),
                     contentAlignment = Align.Center,
                 ) {
-                    ClockPreview(c, size, Modifier.fillMaxSize(), true)
+                    ClockPreview(c, size, Modifier.fillMaxSize().padding(bottom = 28.dp), true)
                     Surface(Modifier.align(Align.BottomEnd), shape = RoundedCornerShape(12.dp),
                         color = MaterialTheme.colorScheme.surface.copy(alpha = .94f)) {
                         Text("${size.w} × ${size.h} dp", Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -303,6 +305,15 @@ fun Editor(
                                     OptionRow(R.string.desk, stringResource(R.string.desk_help)) {
                                         desk = true
                                     }
+                                if (face.isGlass) {
+                                    Adjust(R.string.glass_depth, c.glassDepth, 0..100) {
+                                        change(c.copy(glassDepth = it))
+                                    }
+                                    if (c.surface == SurfaceMode.CLEAR) {
+                                        Toggle(R.string.warm_preview, warmBackdrop) { warmBackdrop = it }
+                                    }
+                                    Muted(stringResource(R.string.glass_hint))
+                                }
                                 if (!caps.dynamicActive) StudioPaletteStrip(c, ::change)
                                 Style(c, caps, ::change)
                             }
@@ -617,7 +628,7 @@ private fun ColorRow(title: Int, value: Int, select: (Int) -> Unit) {
 @Composable
 private fun StudioPaletteStrip(c: Config, change: (Config) -> Unit) {
     Heading(R.string.editor_palette)
-    val palettes = remember { listOf("lens", "pebble", "sundial", "terminal", "aurora", "lotus", "folio2").map { Catalog[it] } }
+    val palettes = remember { listOf("surge", "twinpool", "cascade", "duet", "puff", "almond", "daybreak", "lens", "pebble", "sundial", "terminal", "aurora", "lotus", "folio2").map { Catalog[it] } }
     LazyRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         items(palettes, key = { it.id }) { palette ->
             val active = c.bg == palette.background.toInt() && c.ink == palette.foreground.toInt() &&
@@ -625,8 +636,9 @@ private fun StudioPaletteStrip(c: Config, change: (Config) -> Unit) {
             Column(Modifier.width(76.dp).clip(RoundedCornerShape(18.dp))
                 .selectable(active, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = {
                     change(c.copy(bg = palette.background.toInt(), ink = palette.foreground.toInt(),
-                        accent = palette.highlight.toInt(), end = StudioFaces.gradients[palette.id]?.toInt()
-                            ?: palette.background.toInt(), dynamic = false))
+                        accent = palette.highlight.toInt(), end = palette.defaults().let {
+                            if (it.surface == SurfaceMode.GRADIENT) it.end else it.bg
+                        }, dynamic = false))
                 }).padding(4.dp), horizontalAlignment = Align.CenterHorizontally) {
                 Row(Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(16.dp))
                     .border(if (active) 2.dp else 0.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp))) {

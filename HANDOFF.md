@@ -58,3 +58,8 @@ if produced, inspect sheets and record findings before claiming visual QA.
 TextClock. Photo refraction uses the selected image only. Clear overlays never
 sample wallpaper. Depth has a validated default and is omitted at its default.
 Next: showcase digital faces first, expose depth, run fresh CI and inspect artifacts.
+
+## Phase 26 — Digital-first discovery and editor
+Home and Explore surface the new designs first. The Style tab offers glass
+intensity and a warm/cool sample wallpaper in Clear mode. Preview wallpaper
+is never included in the widget. Next: verify the 72-face catalog and CI.

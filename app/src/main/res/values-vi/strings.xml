@@ -13,8 +13,6 @@
     <string name="explore">Khám phá</string>
     <string name="mine">Của tôi</string>
     <string name="settings">Cài đặt</string>
-    <string name="featured">Nổi bật</string>
-    <string name="recent">Mới ra mắt</string>
     <string name="recommended">Gợi ý cho bạn</string>
     <string name="edits">Vừa chỉnh sửa</string>
     <string name="quick">Tùy chỉnh</string>
@@ -207,8 +205,6 @@
     </plurals>
     <string name="widget_fallback">Đã hiển thị đồng hồ đơn giản, vẫn cập nhật giờ. Mẫu của bạn đã được lưu; mở ứng dụng để thử lại.</string>
     <string name="wallpaper_contrast_hint">Kiểm tra độ rõ của chữ và kim trên hình nền hoặc ảnh thực tế.</string>
-    <string name="studio_title">Thời gian, theo cách bạn.</string>
-    <string name="studio_subtitle">Đồng hồ sống động cho màn hình chính.</string>
     <string name="collection_title">Đồng hồ của bạn</string>
     <string name="face_lens">Thấu kính</string>
     <string name="face_icefold">Nếp băng</string>
@@ -253,4 +249,7 @@
     <string name="face_daybreak">Rạng đông</string>
     <string name="group_liquid">Kính lỏng</string>
     <string name="group_round">Chữ số mềm</string>
+    <string name="glass_depth">Độ nổi của kính</string>
+    <string name="warm_preview">Xem thử với nền màu ấm</string>
+    <string name="glass_hint">Chọn nền trong suốt để thấy hình nền điện thoại. Muốn tạo khúc xạ ở mép kính, hãy chọn ảnh trong mục Nền.</string>
 </resources>

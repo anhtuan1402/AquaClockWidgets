@@ -13,8 +13,6 @@
     <string name="explore">Explore</string>
     <string name="mine">My widgets</string>
     <string name="settings">Settings</string>
-    <string name="featured">Featured</string>
-    <string name="recent">Recently added</string>
     <string name="recommended">Recommended</string>
     <string name="edits">Recently edited</string>
     <string name="quick">Customize</string>
@@ -208,8 +206,6 @@
     </plurals>
     <string name="widget_fallback">A simpler live clock was installed. Your design is saved; open the app to retry.</string>
     <string name="wallpaper_contrast_hint">Check text and hands against the actual wallpaper or photo.</string>
-    <string name="studio_title">Make time yours.</string>
-    <string name="studio_subtitle">Live clocks, crafted for your home screen.</string>
     <string name="collection_title">Your clocks</string>
     <string name="face_lens">Lens</string>
     <string name="face_icefold">Ice Fold</string>
@@ -254,4 +250,7 @@
     <string name="face_daybreak">Daybreak</string>
     <string name="group_liquid">Liquid glass</string>
     <string name="group_round">Soft digits</string>
+    <string name="glass_depth">Glass intensity</string>
+    <string name="warm_preview">Warm preview wallpaper</string>
+    <string name="glass_hint">Clear lets your wallpaper show through. Choose a photo in Background to bend its edges.</string>
 </resources>
