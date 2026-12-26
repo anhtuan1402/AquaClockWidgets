@@ -172,3 +172,13 @@ The wrapper failed before task execution: Gradle 9.6.0 distribution unavailable
 Android SDK / adb and emulator support. Existing historical results above are
 not results of this checkpoint. Phase 11 remains open pending build and real
 launcher verification.
+
+## Phase 12 UX checkpoint (source only)
+
+Updated discovery cards, result/filter feedback, destination state retention,
+library row surfaces, section semantics and theme tokens. A Python XML parse
+of every resource XML file passed; EN/VI string and plural resource keys match.
+This is neither a Compose compilation nor a visual/usability test. Before
+closing Phase 12, capture screenshots at narrow/wide/landscape sizes, all four
+themes and both locales with large text; verify navigation restoration and
+favorite/edit tap separation; measure scrolling with Phase 14.

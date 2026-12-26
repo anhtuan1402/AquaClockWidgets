@@ -25,16 +25,13 @@ import androidx.compose.ui.unit.sp
 private fun Favorite(face: Face, data: Library) {
     val context = LocalContext.current
     val liked = face.id in data.favorites
-    IconButton(
-        onClick = {
+    IconToggleButton(
+        checked = liked,
+        onCheckedChange = { checked ->
             context.change {
-                it.copy(
-                    favorites =
-                        if (face.id in it.favorites) it.favorites - face.id
-                        else it.favorites + face.id
-                )
+                it.copy(favorites = if (checked) it.favorites + face.id else it.favorites - face.id)
             }
-        }
+        },
     ) {
         Glyph(
             if (liked) Symbol.LIKED else Symbol.HEART,
@@ -47,18 +44,49 @@ private fun Favorite(face: Face, data: Library) {
 
 @Composable
 private fun Tile(face: Face, data: Library, edit: EditClock, modifier: Modifier = Modifier) {
-    val c = face.defaults(data.settings)
-    Column(modifier.clip(RoundedCornerShape(19.dp)).clickable { edit(c, 0, null) }) {
-        ClockPreview(c, Box(148, 132), Modifier.fillMaxWidth().height(132.dp))
-        Row(Modifier.padding(start = 4.dp), verticalAlignment = Align.CenterVertically) {
-            Text(
-                stringResource(face.name),
-                Modifier.weight(1f),
-                style = MaterialTheme.typography.titleSmall,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Favorite(face, data)
+    val c = remember(face, data.settings) { face.defaults(data.settings) }
+    val type = stringResource(if (face.analog) R.string.analog else R.string.digital)
+    val title = stringResource(face.name)
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(Modifier.padding(8.dp)) {
+            // Separate the main action from the favorite action for touch and TalkBack.
+            Column(
+                Modifier.fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .clickable(onClickLabel = title) { edit(c, 0, null) }
+            ) {
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    ClockPreview(
+                        c,
+                        Box(148, 132),
+                        Modifier.fillMaxWidth().height((maxWidth * .84f).coerceIn(104.dp, 180.dp)),
+                    )
+                }
+                Text(
+                    title,
+                    Modifier.fillMaxWidth().padding(start = 4.dp, top = 10.dp, end = 4.dp),
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Row(
+                Modifier.fillMaxWidth().padding(start = 4.dp),
+                verticalAlignment = Align.CenterVertically,
+            ) {
+                Text(
+                    type,
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Favorite(face, data)
+            }
         }
     }
 }
@@ -85,7 +113,10 @@ fun Home(data: Library, edit: EditClock, explore: () -> Unit) {
             R.string.electronic,
             R.string.graphic,
         )
-    LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
+    LazyColumn(
+        contentPadding = PaddingValues(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
         item {
             Heading(R.string.featured) {
                 Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -198,12 +229,19 @@ fun Explore(data: Library, edit: EditClock) {
                 (size == 0 || sizeFor(commonSizes[size - 1]).let { face.supports(it.w, it.h) })
         }
     val grid = rememberLazyGridState()
-    LaunchedEffect(kind, collection, size, query) { grid.scrollToItem(0) }
+    val filterKey = "$kind/$collection/$size/$query"
+    var lastFilterKey by rememberSaveable { mutableStateOf(filterKey) }
+    LaunchedEffect(filterKey) {
+        if (lastFilterKey != filterKey) {
+            grid.scrollToItem(0)
+            lastFilterKey = filterKey
+        }
+    }
     LazyVerticalGrid(
-        GridCells.Adaptive(138.dp),
+        GridCells.Adaptive(150.dp),
         state = grid,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = PaddingValues(bottom = 20.dp),
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
@@ -213,7 +251,7 @@ fun Explore(data: Library, edit: EditClock) {
                     { query = it.take(80) },
                     Modifier.fillMaxWidth(),
                     singleLine = true,
-                    placeholder = { Text(stringResource(R.string.search)) },
+                    label = { Text(stringResource(R.string.search)) },
                     leadingIcon = { Glyph(Symbol.EXPLORE) },
                     trailingIcon = {
                         if (query.isNotEmpty())
@@ -238,6 +276,27 @@ fun Explore(data: Library, edit: EditClock) {
                     ) {
                         size = it
                     }
+                }
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Align.CenterVertically,
+                ) {
+                    val result = androidx.compose.ui.res.pluralStringResource(
+                        R.plurals.design_count, list.size, list.size
+                    )
+                    Text(
+                        result,
+                        Modifier.weight(1f),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (query.isNotEmpty() || kind != 0 || collection != 0 || size != 0)
+                        Cmd(R.string.clear_filters) {
+                            query = ""
+                            kind = 0
+                            collection = 0
+                            size = 0
+                        }
                 }
                 if (list.isEmpty()) Muted(stringResource(R.string.empty))
             }

@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment as Align
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
@@ -88,6 +89,7 @@ typealias EditClock = (Config, Int, String?) -> Unit
 @Composable
 private fun Studio(data: Library, request: Int, finish: () -> Unit, submit: (Int, Config) -> Unit) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    val destinationState = rememberSaveableStateHolder()
     var target by rememberSaveable { mutableIntStateOf(request) }
     var preset by rememberSaveable { mutableStateOf<String?>(null) }
     var selected by rememberSaveable {
@@ -164,11 +166,13 @@ private fun Studio(data: Library, request: Int, finish: () -> Unit, submit: (Int
                         )
                         if (tab == 0) IconButton({ tab = 1 }) { Glyph(Symbol.EXPLORE, titles[1]) }
                     }
-                    when (tab) {
-                        0 -> Home(data, edit) { tab = 1 }
-                        1 -> Explore(data, edit)
-                        2 -> MyWidgets(data, edit)
-                        else -> Preferences(data)
+                    destinationState.SaveableStateProvider(tab) {
+                        when (tab) {
+                            0 -> Home(data, edit) { tab = 1 }
+                            1 -> Explore(data, edit)
+                            2 -> MyWidgets(data, edit)
+                            else -> Preferences(data)
+                        }
                     }
                 }
                 if (!wide)

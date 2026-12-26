@@ -198,4 +198,12 @@
     <string name="bit_help">Each digit has four dots worth 8, 4, 2 and 1 from top to bottom. Add the filled dots in each column.</string>
     <string name="hour_word">HOUR</string>
     <string name="minute_word">MIN</string>
+    <string name="size_preference_hint">Some details are unavailable at this size. Saved preferences return when there is enough space.</string>
+    <string name="dynamic_legacy_hint">Wallpaper colors require Android 12 or later. Manual colors are used here.</string>
+    <string name="preview_unavailable">Preview unavailable. Try reopening this design.</string>
+    <string name="clear_filters">Clear filters</string>
+    <plurals name="design_count">
+        <item quantity="one">%d design</item>
+        <item quantity="other">%d designs</item>
+    </plurals>
 </resources>

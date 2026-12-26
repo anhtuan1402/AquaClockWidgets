@@ -17,6 +17,16 @@ Working branch: `production-hardening`; main remains untouched.
   constraint; no alarm, foreground service, or static time image was added.
 - No historical screenshots were changed.
 
+## Phase 12 — UX checkpoint (NOT COMPLETE)
+
+- Adaptive framed clock cards with distinct edit and favorite actions; labeled
+  digital/analog types, accessible section headings and favorite toggle state.
+- Explore reports localized result counts and provides a clear-filter action.
+- Saved navigation state retains destination filters/scroll through tab changes;
+  library rows use consistent card surfaces for light/dark/AMOLED.
+- Resource XML was parsed locally and EN/VI key parity checked. No Compose build,
+  screenshot comparison, motion test, device usability test or profiling ran.
+
 ## Current verification environment
 
 Cloud Linux, JDK 21.0.13.1; no Android SDK, adb, emulator/KVM, or cached Gradle

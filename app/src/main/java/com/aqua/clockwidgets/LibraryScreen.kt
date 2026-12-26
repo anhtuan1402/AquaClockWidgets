@@ -26,7 +26,10 @@ fun MyWidgets(data: Library, edit: EditClock) {
     val transfer = rememberTransfer(data)
     var rename by remember { mutableStateOf<Preset?>(null) }
     var remove by remember { mutableStateOf<Preset?>(null) }
-    LazyColumn(contentPadding = PaddingValues(bottom = 28.dp)) {
+    LazyColumn(
+        contentPadding = PaddingValues(bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         item {
             Heading(R.string.installed)
             if (data.installed.isEmpty()) Muted(stringResource(R.string.installed_empty))
@@ -92,9 +95,10 @@ private fun LibraryRow(
     var show by remember { mutableStateOf(false) }
     Row(
         Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(20.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .clickable(onClick = click)
-            .padding(vertical = 8.dp),
+            .padding(10.dp),
         verticalAlignment = Align.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {

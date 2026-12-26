@@ -198,4 +198,11 @@
     <string name="bit_help">Mỗi chữ số gồm bốn chấm có giá trị 8, 4, 2 và 1 từ trên xuống. Cộng các chấm đặc trong mỗi cột.</string>
     <string name="hour_word">GIỜ</string>
     <string name="minute_word">PHÚT</string>
+    <string name="size_preference_hint">Một số chi tiết không hiển thị ở kích thước này. Tùy chọn đã lưu sẽ được áp dụng khi có đủ không gian.</string>
+    <string name="dynamic_legacy_hint">Màu hình nền cần Android 12 trở lên. Thiết bị này sử dụng màu thủ công.</string>
+    <string name="preview_unavailable">Không thể xem trước. Hãy thử mở lại mẫu đồng hồ.</string>
+    <string name="clear_filters">Xóa bộ lọc</string>
+    <plurals name="design_count">
+        <item quantity="other">%d mẫu đồng hồ</item>
+    </plurals>
 </resources>

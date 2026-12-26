@@ -94,6 +94,7 @@ unverified release requirements remain open.
 11. [ ] Audit all 40 clock designs, validate launcher fidelity and size fallbacks.
     **In progress:** source inventory and targeted renderer changes; device tests pending.
 12. [ ] Improve visual hierarchy and accessible UI/UX; verify screenshots and motion.
+    **In progress:** discovery cards, search/filter feedback and preserved navigation state; visual QA pending.
 13. [ ] Align editor availability with effective renderer capabilities and test transfers.
 14. [ ] Profile release scroll, memory and battery on comparable hardware; optimize.
 15. [ ] Verify Android 11–17 and representative OEM launchers and widget lifecycle.
