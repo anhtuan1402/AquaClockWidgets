@@ -7,6 +7,10 @@ import android.graphics.drawable.Icon
 import android.os.BatteryManager
 import android.os.Build
 import android.text.format.DateFormat
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.text.style.ScaleXSpan
 import android.util.TypedValue
 import android.view.Gravity
 import android.widget.RemoteViews
@@ -134,47 +138,73 @@ class Renderer(
         align: Alignment = Alignment.CENTER,
     ) {
         if (x !in 0 until w || y !in 0 until h || width <= 0 || height <= 0) return
-        val fitWidth = min(width, w - x)
-        val fitHeight = min(height, h - y)
+        val styled = main && c.hasLettering && pattern != "d"
+        val doubleLine = styled && c.digitStyle == DigitStyle.ECHO
+        val offset = if (doubleLine) (min(width, height) * .038f).roundToInt().coerceIn(1, 10) else 0
+        val fitWidth = (min(width, w - x) - offset).coerceAtLeast(1)
+        val fitHeight = (min(height, h - y) - offset).coerceAtLeast(1)
         val id = R.id.clock
-        val rv =
-            RemoteViews(
-                pkg,
-                if (literal) R.layout.reading
-                else if (desk && main && c.face == "pulse" && pattern != "mm") R.layout.time_arcade
-                else if (main && face.isGlass && c.font == Font.SANS)
-                    if (c.bold) R.layout.time_pearl_heavy else R.layout.time_pearl
-                else if (main) displayLayout else R.layout.time_sans,
-            )
-        if (literal) rv.setTextViewText(id, pattern)
-        else {
-            rv.setCharSequence(id, "setFormat12Hour", pattern)
-            rv.setCharSequence(id, "setFormat24Hour", alternate)
-            rv.setString(id, "setTimeZone", c.zone.ifEmpty { null })
+        val fit = if (styled) c.fitDigits(fitWidth, fitHeight, digits) else null
+        val layout = when {
+            literal -> R.layout.reading
+            styled -> when (c.digitStyle) {
+                DigitStyle.LINK -> R.layout.digits_link
+                DigitStyle.TOWER -> R.layout.time_sans
+                DigitStyle.ECHO -> R.layout.digits_echo
+                DigitStyle.MIST -> R.layout.digits_mist
+                DigitStyle.PRINT -> R.layout.time_serif_bold
+                else -> displayLayout
+            }
+            desk && main && c.face == "pulse" && pattern != "mm" -> R.layout.time_arcade
+            main && face.isGlass && c.font == Font.SANS ->
+                if (c.bold) R.layout.time_pearl_heavy else R.layout.time_pearl
+            main -> displayLayout
+            else -> R.layout.time_sans
         }
-        val spacing = if (main && !face.special) c.tracking / 100f else 0f
-        rv.setFloat(id, "setLetterSpacing", spacing)
-        if (Build.VERSION.SDK_INT >= 31)
-            rv.setInt(
-                id,
-                "setGravity",
-                Gravity.CENTER_VERTICAL or
-                    when (align) {
-                        Alignment.START -> Gravity.START
-                        Alignment.END -> Gravity.END
-                        else -> Gravity.CENTER_HORIZONTAL
-                    },
-            )
+        val spacing = fit?.spacing ?: if (main && !face.special) c.tracking / 100f else 0f
+        fun tint(base: Int) = if (styled) (base and 0xffffff) or ((255 * c.digitOpacity / 100) shl 24) else base
+        fun clockPattern(raw: String): CharSequence {
+            if (fit == null) return raw
+            val spec = if (c.leadingZero) raw else raw.replace("HH", "H").replace("hh", "h")
+            return SpannableString(spec).apply {
+                setSpan(ScaleXSpan(fit.compression), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                val minute = spec.indexOf("mm")
+                if (c.digitStyle == DigitStyle.LINK && minute > 0) {
+                    setSpan(ForegroundColorSpan(tint(c.accent)), minute, minute + 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    setSpan(ForegroundColorSpan(tint(0xffebf3ff.toInt())), minute - 1, minute, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
+            }
+        }
         val ceiling = min(fitHeight * .82f, fitWidth / (digits * (.635f + spacing)))
         // Preserve the current default (87% of the safe extent) while giving
         // imported scale values up to 140 a visible, bounded effect.
         val mainScale = if (c.scale <= 100) .87f * c.scale / 100f
             else .87f + .13f * (c.scale - 100) / 40f
-        val size = if (main) ceiling * mainScale else min(ceiling, 16f)
-        rv.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_PX, max(1f, dp * size))
-        rv.setTextColor(id, color)
-        rv.setViewPadding(id, px(x), px(y), px(w - x - fitWidth), px(h - y - fitHeight))
-        root.addView(R.id.layers, rv)
+        val size = fit?.size ?: if (main) ceiling * mainScale else min(ceiling, 16f)
+        fun publish(shift: Int, echo: Boolean) {
+            val rv = RemoteViews(pkg, if (echo) R.layout.digits_echo_back else layout)
+            if (literal) rv.setTextViewText(id, pattern)
+            else {
+                rv.setCharSequence(id, "setFormat12Hour", clockPattern(pattern))
+                rv.setCharSequence(id, "setFormat24Hour", clockPattern(alternate))
+                rv.setString(id, "setTimeZone", c.zone.ifEmpty { null })
+            }
+            rv.setFloat(id, "setLetterSpacing", spacing)
+            if (Build.VERSION.SDK_INT >= 31) {
+                val gravity = when (align) {
+                    Alignment.START -> Gravity.START
+                    Alignment.END -> Gravity.END
+                    else -> Gravity.CENTER_HORIZONTAL
+                }
+                rv.setInt(id, "setGravity", Gravity.CENTER_VERTICAL or gravity)
+            }
+            rv.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_PX, max(1f, dp * size))
+            rv.setTextColor(id, tint(color))
+            rv.setViewPadding(id, px(x + shift), px(y + shift), px(max(0, w - x - shift - fitWidth)), px(max(0, h - y - shift - fitHeight)))
+            root.addView(R.id.layers, rv)
+        }
+        if (doubleLine) publish(offset, true)
+        publish(0, false)
     }
 
     private fun reading(x: Int, y: Int, width: Int, height: Int) {
@@ -294,6 +324,10 @@ class Renderer(
                 3f,
                 alternate = if (c.format == Format.H12) "a" else "",
             )
+        if (face.special && c.hasLettering) {
+            label(fmt12, 0, top, w, body, c.ink, 4.85f, true, fmt24)
+            return
+        }
         if (!desk && c.face == "words") {
             if (!caps.wordLabelsAvailable) {
                 // Retain accurate live time instead of squeezing four labels into

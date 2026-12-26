@@ -252,4 +252,19 @@
     <string name="glass_depth">Độ nổi của kính</string>
     <string name="warm_preview">Xem thử với nền màu ấm</string>
     <string name="glass_hint">Chọn nền trong suốt để thấy hình nền điện thoại. Muốn tạo khúc xạ ở mép kính, hãy chọn ảnh trong mục Nền.</string>
+    <string name="face_splice">Giờ xanh</string>
+    <string name="face_summit">Đỉnh cao</string>
+    <string name="face_trace">Dư ảnh</string>
+    <string name="face_vapour">Màn sương</string>
+    <string name="group_numerals">Kiểu chữ số</string>
+    <string name="digit_original">Gốc</string>
+    <string name="digit_link">Đậm hai màu</string>
+    <string name="digit_tower">Kéo cao</string>
+    <string name="digit_echo">Nét đôi</string>
+    <string name="digit_mist">Kính mờ</string>
+    <string name="digit_print">Có chân</string>
+    <string name="digit_height">Chiều cao số (%)</string>
+    <string name="digit_opacity">Độ đậm màu số (%)</string>
+    <string name="digit_zero">Thêm số 0 trước giờ</string>
+    <string name="digit_reset">Dùng lại kiểu số gốc</string>
 </resources>

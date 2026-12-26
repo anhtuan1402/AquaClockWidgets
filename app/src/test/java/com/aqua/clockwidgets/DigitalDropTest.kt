@@ -5,7 +5,7 @@ import org.junit.Test
 
 class DigitalDropTest {
     @Test fun nativeDigitalDefaults() {
-        assertEquals(44, Catalog.all.count { !it.analog })
+        assertEquals(48, Catalog.all.count { !it.analog })
         assertEquals(4, DigitalDrop.glass.size)
         assertEquals(4, DigitalDrop.round.size)
         assertEquals(DigitalDrop.all.toSet(), DigitalDrop.featured.toSet())

@@ -253,4 +253,19 @@
     <string name="glass_depth">Glass intensity</string>
     <string name="warm_preview">Warm preview wallpaper</string>
     <string name="glass_hint">Clear lets your wallpaper show through. Choose a photo in Background to bend its edges.</string>
+    <string name="face_splice">Blue Hour</string>
+    <string name="face_summit">Summit</string>
+    <string name="face_trace">Afterimage</string>
+    <string name="face_vapour">Veil</string>
+    <string name="group_numerals">Digit styles</string>
+    <string name="digit_original">Original</string>
+    <string name="digit_link">Bold duo</string>
+    <string name="digit_tower">Tall</string>
+    <string name="digit_echo">Double line</string>
+    <string name="digit_mist">Glass</string>
+    <string name="digit_print">Editorial</string>
+    <string name="digit_height">Digit height (%)</string>
+    <string name="digit_opacity">Digit opacity (%)</string>
+    <string name="digit_zero">Leading zero for hours</string>
+    <string name="digit_reset">Restore original digits</string>
 </resources>

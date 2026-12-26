@@ -127,6 +127,7 @@ fun Home(data: Library, edit: EditClock, explore: () -> Unit) {
             R.string.group_journal,
             R.string.group_liquid,
             R.string.group_round,
+            R.string.group_numerals,
         )
     LazyColumn(
         contentPadding = PaddingValues(bottom = 24.dp),
@@ -254,6 +255,7 @@ fun Explore(data: Library, edit: EditClock) {
             R.string.group_journal,
             R.string.group_liquid,
             R.string.group_round,
+            R.string.group_numerals,
         )
     val list =
         remember { DigitalDrop.featured + Catalog.all.filterNot { it.isDrop }.sortedBy { it.analog } }.filter { face ->

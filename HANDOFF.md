@@ -77,3 +77,10 @@ https://github.com/anhtuan1402/AquaClockWidgets/actions/runs/51976909477/artifac
 Home and the eight digital designs were inspected on API 30 in English.
 DigitalSheetTest passed before cancellation of the full catalog test.
 CI now runs a single build job. Keep device checks outside GitHub Actions.
+
+## Phase 28 — change actual numerals
+76 faces, 48 digital. Four new typography presets. Five non-default numeral
+styles use native TextClock, system fonts, size and format spans. Echo uses
+two live thin layers. Config defaults preserve legacy imports. No wallpaper
+access or recurring work. Next: visual style chooser, foreground desk display,
+and normal CI (no emulator). Keep main untouched.
