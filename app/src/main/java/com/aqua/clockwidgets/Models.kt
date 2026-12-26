@@ -116,6 +116,8 @@ data class Config(
     val digitHeight: Int = 100,
     @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
     val digitStyle: DigitStyle = DigitStyle.ORIGINAL,
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val panel: Panel = Panel(),
 )
 
 @Serializable
@@ -706,6 +708,7 @@ object Codec {
     private val token = Regex("[a-zA-Z0-9_-]{1,64}")
 
     fun validate(c: Config): Config {
+        c.panel.validate()
         require(c.face in Catalog.byId && ClockTime.valid(c.zone))
         require(c.digitHeight in 80..350 && c.digitOpacity in 20..100)
         require(c.glassDepth in 0..100)

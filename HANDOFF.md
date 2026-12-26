@@ -117,3 +117,5 @@ This documentation checkpoint adds the offline bounds check. Continue on
 production-hardening with device checks, in particular HostTest and visual
 comparison of the same installed face under all six choices. The four custom
 path styles are for Desk. The home screen uses live TextClock approximations.
+
+- Phase 31 — Add independently configurable panel modules and legacy defaults. Source checks passed. JVM verification follows in CI.

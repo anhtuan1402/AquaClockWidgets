@@ -339,3 +339,5 @@ Android rendering, accessibility, thermal behavior or real power consumption.
 No emulator job was run. Check the installed widget on Android 11–17 before
 merging, especially the two color spans, system thin fonts, compression, time
 zone, midnight, 12/24 hour changes and launcher-specific sizing.
+
+- Phase 31 — Add independently configurable panel modules and legacy defaults. Source checks passed. JVM verification follows in CI.

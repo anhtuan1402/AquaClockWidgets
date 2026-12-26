@@ -128,3 +128,23 @@ Source checkpoints only; approval requires actual visual/device evidence.
 ## Phases 28–29 | Numeral styles
 - Implemented four new presets, independent typography controls and a live foreground desk display.
 - Open for device QA on Android 11–17, including launcher spans and accessibility. Keep release blocked.
+
+## Expansion 31–45
+31. Independent, version-compatible widget modules.
+32. Offline Vietnamese lunar and solar calculations, UTC+7.
+33. Day, week, month, date jump and private notes.
+34. Opt-in weather, provider interface, city selection and cache.
+35. Hour and day detail and chart interactions.
+36. Weather surfaces and theme selection.
+37. Weather glyphs shared by widgets and screens.
+38. Weather widget collection.
+39. Calendar collection and month navigation.
+40. Combined smart panels, retaining live TextClock.
+41. Modular editing and layout constraints.
+42. Navigation, discovery and home integration.
+43. Scheduling, cache freshness and lifecycle.
+44. Regression, design proofs and host checks.
+45. Release review, documentation and artifacts.
+A checkpoint records implementation progress. Device acceptance and commercial clearance remain separate.
+
+- Phase 31 — Add independently configurable panel modules and legacy defaults. Source checks passed. JVM verification follows in CI.

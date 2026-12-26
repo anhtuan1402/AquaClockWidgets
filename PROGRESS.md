@@ -128,3 +128,5 @@ Verified CI build: run 51972537606, commit f1aef2f3a7e0d1d260ed10e1bf4d8c106ee85
 20/20 JVM tests, zero lint errors (two warnings); debug and release APK/AAB
 built. Screening API 30 emulator in progress at audit time. Physical device,
 launcher, visual approval and power measurements remain open. See HANDOFF.md.
+
+- Phase 31 — Add independently configurable panel modules and legacy defaults. Source checks passed. JVM verification follows in CI.

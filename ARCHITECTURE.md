@@ -138,3 +138,6 @@ with its supported fallback. Copy normalized images into private storage under
 generated names. Never trust paths or URIs in imports. Restore portable widget
 copies as presets, never bind imported launcher IDs. Keep private media out of
 implicit cloud backups. No account, network, analytics or broad storage access.
+
+## Panel extension
+Panel is optional in version 2 JSON. Its ordered modules and presentation preferences belong to one widget. The empty default preserves legacy display and byte layout. Shared provider data, user-entered notes and city details live separately from portable configs. Hosts must never do network IO while rendering. TextClock owns time and only static supporting information may be rasterized.
