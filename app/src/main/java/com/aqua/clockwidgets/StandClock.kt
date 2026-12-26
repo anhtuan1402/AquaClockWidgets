@@ -87,8 +87,11 @@ private class StandClock(context: Context) : TextClock(context) {
         // next rounded stroke join it while keeping the colon separate.
         val trim = if (link) 14f else 17f
         val total = (stamp.length - 1) * advance + 37f - trim * stamp.count { it.digitToIntOrNull() == 1 }
-        val sy = min(height / 136f, width / (total + 20f) * c.digitHeight / 100f)
-        val sx = min(width / (total + 20f), sy * 100 / c.digitHeight)
+        // The round cap on 4 extends 11.5 units past the nominal width.
+        // Allow another 1.7 for the tightest tracking, plus anti-aliasing.
+        val widthScale = width / (total + if (link) 32f else 20f)
+        val sy = min(height / 136f, widthScale * c.digitHeight / 100f)
+        val sx = min(widthScale, sy * 100 / c.digitHeight)
         if (sx <= 0f || sy <= 0f) return
         var x = (width - total * sx) * .5f + (advance - 60f) * sx / 2
         val y = (height - 100f * sy) * .5f
