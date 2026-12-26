@@ -1,0 +1,114 @@
+package com.aqua.clockwidgets
+
+enum class Pattern { HERO, FLOAT, GLASS, ICE, SKY, PILL, ISLAND, ORB, STACK, SIDE, STRIP, CURVE, BARS, LIST, DIAL, GRID, CLEAR, DARK, TALL, SPLIT }
+data class LayoutSpec(val id:String,val name:Int,val group:Collection,val pattern:Pattern,val parts:List<Module>)
+
+object PanelCatalog {
+    val all = listOf(
+        LayoutSpec("sky_minimal", R.string.f_sky_minimal, Collection.SKY, Pattern.HERO, listOf(Module.WEATHER)),
+        LayoutSpec("sky_float", R.string.f_sky_float, Collection.SKY, Pattern.FLOAT, listOf(Module.WEATHER, Module.CITY)),
+        LayoutSpec("sky_glass", R.string.f_sky_glass, Collection.SKY, Pattern.GLASS, listOf(Module.CITY, Module.WEATHER, Module.RANGE)),
+        LayoutSpec("sky_ice", R.string.f_sky_ice, Collection.SKY, Pattern.ICE, listOf(Module.WEATHER, Module.HUMIDITY, Module.WIND)),
+        LayoutSpec("sky_atmos", R.string.f_sky_atmos, Collection.SKY, Pattern.SKY, listOf(Module.WEATHER, Module.DETAILS, Module.HOURLY)),
+        LayoutSpec("sky_pill", R.string.f_sky_pill, Collection.SKY, Pattern.PILL, listOf(Module.WEATHER)),
+        LayoutSpec("sky_island", R.string.f_sky_island, Collection.SKY, Pattern.ISLAND, listOf(Module.WEATHER, Module.CITY, Module.HUMIDITY)),
+        LayoutSpec("sky_orb", R.string.f_sky_orb, Collection.SKY, Pattern.ORB, listOf(Module.WEATHER)),
+        LayoutSpec("sky_city", R.string.f_sky_city, Collection.SKY, Pattern.STACK, listOf(Module.CITY, Module.WEATHER)),
+        LayoutSpec("sky_humid", R.string.f_sky_humid, Collection.SKY, Pattern.SIDE, listOf(Module.WEATHER, Module.HUMIDITY)),
+        LayoutSpec("sky_hours", R.string.f_sky_hours, Collection.SKY, Pattern.STRIP, listOf(Module.HOURLY)),
+        LayoutSpec("sky_hourglass", R.string.f_sky_hourglass, Collection.SKY, Pattern.GLASS, listOf(Module.CITY, Module.HOURLY)),
+        LayoutSpec("sky_curve", R.string.f_sky_curve, Collection.SKY, Pattern.CURVE, listOf(Module.HOURLY)),
+        LayoutSpec("sky_rain", R.string.f_sky_rain, Collection.SKY, Pattern.BARS, listOf(Module.RAIN)),
+        LayoutSpec("sky_five", R.string.f_sky_five, Collection.SKY, Pattern.STRIP, listOf(Module.DAILY)),
+        LayoutSpec("sky_week", R.string.f_sky_week, Collection.SKY, Pattern.LIST, listOf(Module.DAILY)),
+        LayoutSpec("sky_range", R.string.f_sky_range, Collection.SKY, Pattern.BARS, listOf(Module.RANGE)),
+        LayoutSpec("sky_dashboard", R.string.f_sky_dashboard, Collection.SKY, Pattern.GRID, listOf(Module.WEATHER, Module.WIND, Module.HUMIDITY, Module.UV)),
+        LayoutSpec("sky_air", R.string.f_sky_air, Collection.SKY, Pattern.DIAL, listOf(Module.AIR)),
+        LayoutSpec("sky_uv", R.string.f_sky_uv, Collection.SKY, Pattern.DIAL, listOf(Module.UV)),
+        LayoutSpec("sky_wind", R.string.f_sky_wind, Collection.SKY, Pattern.DIAL, listOf(Module.WIND)),
+        LayoutSpec("sky_sun", R.string.f_sky_sun, Collection.SKY, Pattern.DIAL, listOf(Module.SUN)),
+        LayoutSpec("sky_details", R.string.f_sky_details, Collection.SKY, Pattern.GRID, listOf(Module.DETAILS, Module.HUMIDITY, Module.WIND, Module.AIR)),
+        LayoutSpec("sky_clear", R.string.f_sky_clear, Collection.SKY, Pattern.CLEAR, listOf(Module.WEATHER, Module.DAILY)),
+    ) // templates
+    val specs=all.associateBy { it.id }
+    private val colors=listOf(
+        listOf(0xff102742,0xff235685,0xff9be4ff), listOf(0xff261944,0xff683d80,0xffffbada),
+        listOf(0xff143a42,0xff08736f,0xffadffdf),listOf(0xff472d30,0xff8e4040,0xffffd59c),
+        listOf(0xff202645,0xff47428e,0xffc4cfff))
+    val faces=all.mapIndexed { i,s ->
+        val color=colors[i%colors.size]
+        Face(s.id,s.name,s.group,false,if(s.pattern==Pattern.DARK) 0xff000000 else color[0],0xfff6fbff,color[2])
+    }
+    fun defaults(c:Config):Config {
+        val s=specs[c.face] ?: return c
+        val style=when(s.pattern) {
+            Pattern.TALL -> DigitStyle.TOWER
+            Pattern.GLASS,Pattern.ICE -> DigitStyle.MIST
+            Pattern.SPLIT,Pattern.ISLAND -> DigitStyle.LINK
+            else -> DigitStyle.ORIGINAL
+        }
+        return c.withDigits(if(Module.TIME in s.parts) style else DigitStyle.ORIGINAL).copy(
+            surface=when(s.pattern) {
+                Pattern.FLOAT,Pattern.CLEAR -> SurfaceMode.CLEAR
+                Pattern.DARK -> SurfaceMode.SOLID
+                else -> SurfaceMode.GRADIENT
+            },
+            radius=if(s.pattern==Pattern.PILL || s.pattern==Pattern.ISLAND)80 else 26,
+            padding=8,scale=130,bold=true,period=false,date=false,weekday=false,
+            end=colors[all.indexOf(s)%colors.size][1].toInt(),
+            panel=Panel(parts=s.parts,days=if(s.id=="sky_week")7 else 5,
+                showLunar=s.id!="dates_month",labels=s.pattern!=Pattern.HERO,
+                range=s.pattern !in listOf(Pattern.HERO,Pattern.PILL,Pattern.FLOAT)))
+    }
+}
+
+val Face.panelSpec get() = PanelCatalog.specs[id]
+data class Cell(val part:Module,val x:Int,val y:Int,val w:Int,val h:Int)
+
+fun arrange(c:Config,w:Int,h:Int):List<Cell> {
+    val p=c.panel
+    val style=PanelCatalog.specs[c.face]?.pattern
+    val parts=p.parts
+    if(parts.isEmpty()) return emptyList()
+    val side=style in listOf(Pattern.SIDE,Pattern.SPLIT,Pattern.ISLAND,Pattern.GRID) && w>=144 && w>h*1.16
+    val maxRows=(h/(23+p.spacing)).coerceAtLeast(1)
+    val columns=when {
+        style==Pattern.GRID && w>=156 && parts.size>2 -> 2
+        side -> 2
+        else -> 1
+    }
+    val shown=parts.take(maxRows*columns)
+    if(shown.size==1) return listOf(Cell(shown.first(),0,0,w,h))
+    val gap=p.spacing
+    val lead=side && style!=Pattern.GRID
+    val rows=if(lead) (shown.size-1).coerceAtMost(maxRows) else (shown.size+columns-1)/columns
+    val rowParts=if(lead) shown.drop(1).take(rows) else shown
+    val weights=(0 until rows).map { r ->
+        val mod=rowParts[if(lead) r else r*columns]
+        when {
+            columns>1 -> 1f
+            mod==Module.TIME -> 2.6f*p.emphasis/100
+            mod==Module.MONTH -> 5f
+            mod in listOf(Module.HOURLY,Module.DAILY,Module.RANGE,Module.WEEK,Module.RAIN) -> 2.4f
+            mod==Module.WEATHER && style!=Pattern.STRIP -> 1.8f
+            else -> 1f
+        }
+    }
+    val left=if(lead) (w*.53f).toInt() else 0
+    val out=mutableListOf<Cell>()
+    if(lead) out.add(Cell(shown.first(),0,0,left-gap/2,h))
+    var y=0
+    val budget=h-gap*(rows-1)
+    for(r in 0 until rows) {
+        val rh=if(r==rows-1) h-y else (weights[r]/weights.sum()*budget).toInt()
+        if(lead) out.add(Cell(rowParts[r],left+(gap+1)/2,y,w-left-(gap+1)/2,rh))
+        else for(j in 0 until columns) {
+            val i=r*columns+j
+            if(i>=shown.size) break
+            val cw=(w-gap*(columns-1))/columns
+            out.add(Cell(shown[i],j*(cw+gap),y,if(j==0 && i==shown.lastIndex)w else cw,rh))
+        }
+        y+=rh+gap
+    }
+    return out
+}

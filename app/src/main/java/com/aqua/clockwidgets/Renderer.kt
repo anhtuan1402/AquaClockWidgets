@@ -107,19 +107,28 @@ class Renderer(
 
     fun render(tap: PendingIntent? = null): RemoteViews {
         val scale = min(dp, sqrt(pixels * (if (face.analog) .32f else 1f) / (m.box.w * m.box.h)))
-        root.setImageViewBitmap(
-            R.id.art,
-            Artwork.background(
+        val base = Artwork.background(
                 context,
                 c,
                 max(1, (m.box.w * scale).roundToInt()),
                 max(1, (m.box.h * scale).roundToInt()),
                 scale,
-            ),
-        )
+            )
+        val cells = if (face.analog) emptyList() else arrange(c,w,h)
+        if (cells.isEmpty()) root.setImageViewBitmap(R.id.art,base)
+        else {
+            val artwork=PanelArt(context,c,locale)
+            root.setImageViewBitmap(R.id.art,artwork.layer(base,scale,m,cells))
+            root.setContentDescription(R.id.layers,artwork.description)
+        }
         root.removeAllViews(R.id.layers)
         root.setViewPadding(R.id.layers, px(m.pad), px(m.pad), px(m.pad), px(m.pad))
-        if (face.analog) analog() else digital()
+        if (cells.isNotEmpty()) {
+            cells.firstOrNull { it.part == Module.TIME }?.let {
+                label(ClockTime.pattern(c.format,false,false,false),it.x,it.y,it.w,it.h,c.ink,
+                    4.72f,true,ClockTime.pattern(c.format,true,false,false),align=c.align)
+            }
+        } else if (face.analog) analog() else digital()
         root.setOnClickPendingIntent(R.id.widget, tap)
         return root
     }

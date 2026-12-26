@@ -71,6 +71,7 @@ enum class Collection {
     LIQUID,
     ROUND,
     NUMERALS,
+    SKY,
 }
 
 @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
@@ -186,7 +187,7 @@ data class Face(
     val special: Boolean = false,
 ) {
     val seconds
-        get() = !analog && !split && !special && id != "folio"
+        get() = panelSpec == null && !analog && !split && !special && id != "folio"
 
     fun defaults(s: Settings = Settings()) =
         Config(
@@ -203,7 +204,7 @@ data class Face(
             end = StudioFaces.gradients[id]?.toInt() ?: 0xff12635e.toInt(),
             format = s.format,
             zone = s.zone,
-        ).let { when { isDrop -> DigitalDrop.defaults(it); group == Collection.NUMERALS -> NumeralFaces.defaults(it); else -> it } }
+        ).let { when { isDrop -> DigitalDrop.defaults(it); group == Collection.NUMERALS -> NumeralFaces.defaults(it); else -> PanelCatalog.defaults(it) } }
 
     fun supportsZone(api: Int) = !analog || api >= 31
 
@@ -640,7 +641,7 @@ object Catalog {
                 split = true,
                 special = true,
             ),
-        ) + StudioFaces.all + DigitalDrop.all + NumeralFaces.all
+        ) + StudioFaces.all + DigitalDrop.all + NumeralFaces.all + PanelCatalog.faces
     val byId = all.associateBy { it.id }
 
     operator fun get(id: String) = byId.getValue(id)

@@ -29,7 +29,8 @@ class HostTest {
                     val frame = FrameLayout(context)
                     val child = copy.apply(context, frame)
                     copy.reapply(context, child)
-                    if (!face.analog) assertNotNull(child.findViewById<TextClock>(R.id.clock))
+                    if (face.panelSpec!=null && Module.TIME !in face.defaults().panel.parts) assertNotNull(child.findViewById<android.widget.ImageView>(R.id.art))
+                    else if (!face.analog) assertNotNull(child.findViewById<TextClock>(R.id.clock))
                     else assertNotNull(child.findViewById<android.view.View>(R.id.hands))
                 }
             }
