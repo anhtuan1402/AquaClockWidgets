@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: aqua-digital-${{ github.ref }}
+  group: aqua-glass-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

@@ -10,7 +10,15 @@ if [ ! -w /dev/kvm ]; then sudo chown "$(id -u):$(id -g)" /dev/kvm; fi
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 image='system-images;android-30;google_apis;x86_64'
 timeout 240 sdkmanager --sdk_root="$ANDROID_HOME" --install emulator "$image"
-timeout 40 avdmanager --silent create avd --force --name aqua-api30 --device pixel_5 --package "$image" <<<no
+# Some runner images give avdmanager and emulator different home directories.
+export ANDROID_USER_HOME="$HOME/.android"
+export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+mkdir -p "$ANDROID_AVD_HOME"
+avd="$ANDROID_AVD_HOME/aqua-api30.avd"
+timeout 60 avdmanager create avd --force --name aqua-api30 --path "$avd" --device pixel_5 --package "$image" <<<no
+test -s "$avd/config.ini"
+printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-30\n' "$avd" >"$ANDROID_AVD_HOME/aqua-api30.ini"
+emulator -list-avds | grep -Fx aqua-api30
 adb start-server
 emulator -avd aqua-api30 -no-window -no-audio -no-boot-anim -gpu software -no-snapshot -accel on -cores 2 -memory 2048 >studio-visual/emulator.log 2>&1 &
 emulator_pid=$!
