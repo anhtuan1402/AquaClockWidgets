@@ -36,3 +36,6 @@ is an Apache-2.0 development formatter. Emulator screenshots in docs/qa are
 verification evidence and are not packaged as product artwork.
 
 Phase 25 artwork and digital layouts are original Aqua geometry and system type. No OEM images or fonts were imported.
+
+The 0–9 centerlines in StandClock.kt are original project artwork. The launcher
+uses Android system typefaces. No OEM font files or wallpaper assets were added.

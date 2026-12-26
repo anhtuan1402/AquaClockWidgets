@@ -267,5 +267,5 @@
     <string name="digit_height">Digit height (%)</string>
     <string name="digit_opacity">Digit opacity (%)</string>
     <string name="digit_zero">Leading zero for hours</string>
-    <string name="digit_reset">Restore original digits</string>
+    <string name="digit_note">The preview shows the widget. Desk clock uses hand-drawn digits for the four display styles and shows hours and minutes only.</string>
 </resources>

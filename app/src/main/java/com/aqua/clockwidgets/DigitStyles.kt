@@ -4,7 +4,7 @@ import kotlin.math.min
 
 enum class DigitStyle(val initialHeight: Int, val opacity: Int = 100) {
     ORIGINAL(100),
-    LINK(80),
+    LINK(102),
     TOWER(230, 89),
     ECHO(105),
     MIST(165, 68),

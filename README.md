@@ -107,4 +107,4 @@ Play track before production rollout. Increment versionCode for subsequent uploa
 
 ## Aqua Studio redesign (production-hardening)
 
-72 source catalog faces across 14 collections. Seven new original collections and an editorial app interface are under verification. See [design direction](docs/design/aqua-studio.md), [redesign QA](docs/qa/studio-visual.md) and [account handoff](HANDOFF.md). Historical screenshots above do not represent the redesigned build.
+76 source catalog faces across 15 collections. Seven new original collections and an editorial app interface are under verification. See [design direction](docs/design/aqua-studio.md), [redesign QA](docs/qa/studio-visual.md) and [account handoff](HANDOFF.md). Historical screenshots above do not represent the redesigned build.

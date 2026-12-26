@@ -109,7 +109,7 @@ fun Editor(
             if (id > 0) context.manager.getAppWidgetOptions(id).sizes().firstOrNull() else null
         }
     var selected by rememberSaveable {
-        mutableIntStateOf(if (actual != null) 8 else if (face.analog) 2 else 5)
+        mutableIntStateOf(if (actual != null) 8 else if (face.analog || face.id in listOf("summit", "vapour")) 2 else 5)
     }
     var width by rememberSaveable { mutableIntStateOf(260) }
     var height by rememberSaveable { mutableIntStateOf(128) }
@@ -170,6 +170,10 @@ fun Editor(
     var desk by rememberSaveable { mutableStateOf(false) }
     if (desk) {
         androidx.activity.compose.BackHandler { desk = false }
+        if (c.hasLettering && c.digitStyle != DigitStyle.PRINT) {
+            NumeralStand(c) { desk = false }
+            return
+        }
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)) {
             Heading(R.string.desk) { Cmd(R.string.close) { desk = false } }
             ClockPreview(c, size, Modifier.weight(1f).fillMaxWidth(), true, desk = true)
@@ -301,7 +305,22 @@ fun Editor(
                         if (!caps.dateAvailable) Muted(stringResource(R.string.small_hint))
                         when (group) {
                             0 -> {
-                                if (face.special)
+                                if (!face.analog) {
+                                    NumeralPicker(c, ::change) { desk = true }
+                                    if (c.hasLettering) {
+                                        Adjust(R.string.digit_height, c.digitHeight, 80..350) {
+                                            change(c.copy(digitHeight = it))
+                                        }
+                                        Adjust(R.string.digit_opacity, c.digitOpacity, 20..100) {
+                                            change(c.copy(digitOpacity = it))
+                                        }
+                                        Toggle(R.string.digit_zero, c.leadingZero) {
+                                            change(c.copy(leadingZero = it))
+                                        }
+                                        Muted(stringResource(R.string.digit_note))
+                                    }
+                                }
+                                if (face.special && !c.hasLettering)
                                     OptionRow(R.string.desk, stringResource(R.string.desk_help)) {
                                         desk = true
                                     }
@@ -497,7 +516,9 @@ private fun Style(c: Config, caps: ClockCapabilities, change: (Config) -> Unit) 
         Toggle(R.string.hour_marks, c.hours) { change(c.copy(hours = it)) }
         Toggle(R.string.minute_marks, c.minutes) { change(c.copy(minutes = it)) }
     } else {
-        if (!face.special) {
+        if (c.hasLettering) {
+            Adjust(R.string.tracking, c.tracking, -4..20) { change(c.copy(tracking = it)) }
+        } else if (!face.special) {
             Heading(R.string.font)
             Choices(names(R.string.sans, R.string.serif, R.string.mono), c.font.ordinal) {
                 change(c.copy(font = Font.entries[it]))

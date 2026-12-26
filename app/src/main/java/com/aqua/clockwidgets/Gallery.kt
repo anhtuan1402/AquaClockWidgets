@@ -108,7 +108,7 @@ private fun Shelf(list: List<Face>, data: Library, edit: EditClock) {
 
 @Composable
 fun Home(data: Library, edit: EditClock, explore: () -> Unit) {
-    val featured = DigitalDrop.featured
+    val featured = remember { NumeralFaces.all + DigitalDrop.featured.take(3) }
     val pager = rememberPagerState { featured.size }
     val active = featured[pager.currentPage]
     val groups =
@@ -160,7 +160,7 @@ fun Home(data: Library, edit: EditClock, explore: () -> Unit) {
                         .clickable { edit(c, 0, null) }.padding(24.dp),
                     contentAlignment = Align.Center,
                 ) {
-                    val square = face.id in listOf("duet", "cascade")
+                    val square = face.id in listOf("duet", "cascade", "summit", "vapour")
                     ClockPreview(c, if (square) Box(168, 168) else Box(296, 128),
                         Modifier.fillMaxSize().widthIn(max = 440.dp), exact = true)
                 }
@@ -179,6 +179,10 @@ fun Home(data: Library, edit: EditClock, explore: () -> Unit) {
                     Text(stringResource(R.string.quick))
                 }
             }
+        }
+        item {
+            Heading(R.string.group_numerals)
+            Shelf(NumeralFaces.all, data, edit)
         }
         item {
             Heading(R.string.group_liquid) { Cmd(R.string.see_all, explore) }
@@ -258,7 +262,7 @@ fun Explore(data: Library, edit: EditClock) {
             R.string.group_numerals,
         )
     val list =
-        remember { DigitalDrop.featured + Catalog.all.filterNot { it.isDrop }.sortedBy { it.analog } }.filter { face ->
+        remember { NumeralFaces.all + DigitalDrop.featured + Catalog.all.filterNot { it.isDrop || it.group == Collection.NUMERALS }.sortedBy { it.analog } }.filter { face ->
             val matches =
                 resources.getString(face.name).contains(query.trim(), true) ||
                     groups[face.group.ordinal + 1].contains(query.trim(), true)

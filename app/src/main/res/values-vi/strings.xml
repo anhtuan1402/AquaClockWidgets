@@ -266,5 +266,5 @@
     <string name="digit_height">Chiều cao số (%)</string>
     <string name="digit_opacity">Độ đậm màu số (%)</string>
     <string name="digit_zero">Thêm số 0 trước giờ</string>
-    <string name="digit_reset">Dùng lại kiểu số gốc</string>
+    <string name="digit_note">Khung trên hiển thị widget. Đồng hồ để bàn dùng số vẽ riêng cho bốn kiểu trình diễn và chỉ hiện giờ, phút.</string>
 </resources>

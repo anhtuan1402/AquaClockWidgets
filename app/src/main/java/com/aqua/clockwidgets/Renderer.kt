@@ -171,7 +171,8 @@ class Renderer(
                 val minute = spec.indexOf("mm")
                 if (c.digitStyle == DigitStyle.LINK && minute > 0) {
                     setSpan(ForegroundColorSpan(tint(c.accent)), minute, minute + 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                    setSpan(ForegroundColorSpan(tint(0xffebf3ff.toInt())), minute - 1, minute, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    val colon = if (android.graphics.Color.luminance(c.ink) < .175f) c.ink else 0xffebf3ff.toInt()
+                    setSpan(ForegroundColorSpan(tint(colon)), minute - 1, minute, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
             }
         }

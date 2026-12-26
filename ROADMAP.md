@@ -124,3 +124,7 @@ Source checkpoints only; approval requires actual visual/device evidence.
 25. [x] Add four glass and four soft digital faces for 72 total.
 26. [x] Put the digital collections first and add glass intensity in Style.
 27. [ ] Run digital sheet and visual checks separately on Android hardware. The new app builds successfully.
+
+## Phases 28–29 | Numeral styles
+- Implemented four new presets, independent typography controls and a live foreground desk display.
+- Open for device QA on Android 11–17, including launcher spans and accessibility. Keep release blocked.

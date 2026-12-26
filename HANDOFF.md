@@ -84,3 +84,13 @@ styles use native TextClock, system fonts, size and format spans. Echo uses
 two live thin layers. Config defaults preserve legacy imports. No wallpaper
 access or recurring work. Next: visual style chooser, foreground desk display,
 and normal CI (no emulator). Keep main untouched.
+
+## Phase 29 — numeral editor and desk
+Home → Numerals or open any digital face → Style. Select a sample, adjust
+digit height, opacity, tracking and hour padding. The editor preview is
+the live widget. Desk uses original paths for four styles (hours/minutes).
+It deliberately has its own backdrop. Print uses the system serif.
+Do not promise exact outline, interlocking strokes or gradients on a
+launcher. Check system font fallbacks, TextClock spans through RemoteViews,
+the minute rollover, time zones, resizing, and large text on physical devices.
+Do not enable GitHub emulator jobs. Check the latest CI before continuing.
