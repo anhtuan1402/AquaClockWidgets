@@ -1,0 +1,71 @@
+name: Android hardening verification
+
+on:
+  push:
+    branches: [production-hardening]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aqua-hardening-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Static source contracts
+        run: python3 tools/check_source_contracts.py
+      - name: Install required stable Android SDK
+        shell: bash
+        run: |
+          sdkmanager --list --channel=0 > /tmp/aqua-sdk-packages.txt
+          if ! grep -Eq '^[[:space:]]*platforms;android-37\.2[[:space:]]+\|' /tmp/aqua-sdk-packages.txt; then
+            echo "::error::Required stable platform android-37.2 is absent from this SDK package listing. Do not silently downgrade the project."
+            exit 1
+          fi
+          sdkmanager --install "platforms;android-37.2" "build-tools;36.0.0" "platform-tools"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Verify debug and release (no signing credentials)
+        run: |
+          bash gradlew --no-daemon --console=plain \
+            :app:testDebugUnitTest :app:lintDebug :app:assembleDebug \
+            :app:assembleDebugAndroidTest :app:assembleRelease \
+            :app:bundleRelease :app:lintRelease
+      - name: Record artifact checksums
+        run: |
+          sha256sum app/build/outputs/apk/debug/app-debug.apk \
+            app/build/outputs/apk/release/app-release-unsigned.apk \
+            app/build/outputs/bundle/release/app-release.aab \
+            app/build/outputs/mapping/release/mapping.txt > aqua-checksums.txt
+      - name: Upload unsigned build outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: aqua-build-${{ github.sha }}
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/release/app-release-unsigned.apk
+            app/build/outputs/bundle/release/app-release.aab
+            app/build/outputs/mapping/release/mapping.txt
+            aqua-checksums.txt
+      - name: Upload test and lint reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aqua-qa-${{ github.sha }}
+          if-no-files-found: ignore
+          retention-days: 14
+          path: |
+            app/build/test-results/
+            app/build/reports/

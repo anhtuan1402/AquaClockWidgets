@@ -1,5 +1,8 @@
 # Aqua Clock Widgets
 
+> Hardening branch: source checkpoints for Phases 11–17; build and device QA
+> remain pending. See [PROGRESS.md](PROGRESS.md) and [release readiness](docs/qa/phase17-release-checklist.md).
+
 An offline home-screen clock studio for Android 11 through 17. The app uses
 Kotlin, Compose, Material 3 and framework AppWidgets. Package
 `com.aqua.clockwidgets`, version 1.0.0 (1).
@@ -44,7 +47,8 @@ Kotlin, Compose, Material 3 and framework AppWidgets. Package
   sizes for reading the intended design. Cell counts are approximate.
 - Android restricts app fonts in launcher processes. The gallery shows the
   installable versions. Spellbound uses numeric hours and minutes with
-  localized unit labels. Bitstream uses live digits and a scan-line texture.
+  localized unit labels at suitable sizes and live numeric time in compact
+  cells. Bitstream uses live digits and a scan-line texture.
   On Minute ring a native rotating dot tracks the minute. Its ring is omitted
   for non-device zones on Android 11. Some textures need solid backgrounds
   and sufficient space.
@@ -68,6 +72,10 @@ Use JDK 25 for the included Gradle 9.6.0 wrapper. Install Android platform
 or set ANDROID_HOME. No machine paths are needed in tracked build files.
 The app targets API 37, with API 30 as its minimum. Java bytecode targets 17.
 The first build needs access to the Gradle, Google and Maven Central repositories.
+Run `python tools/check_source_contracts.py` for source-only checks.
+See the hardening CI workflow in `.github/workflows/hardening-ci.yml` for builds,
+JVM tests, lint and unsigned artifact checksums; check actual GitHub Actions
+run results rather than assuming the workflow succeeded.
 
     .\gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
     .\gradlew.bat :app:connectedDebugAndroidTest

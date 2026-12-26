@@ -104,6 +104,7 @@ unverified release requirements remain open.
 16. [ ] Complete accessibility, privacy, security and regression validation.
     **In progress:** static source guardrails, safer storage/media/intent handling and semantics; manual accessibility/security regression pending.
 17. [ ] Verify release artifacts, current Play requirements and internal test readiness.
+    **In progress:** policy review, listing draft, release gate checklist and CI workflow; no new verified build or Play upload.
 
 No phase may be called complete until its acceptance criteria have evidence.
 See PROGRESS.md for the current checkpoint.

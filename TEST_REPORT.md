@@ -223,3 +223,12 @@ passed: resource XML/EN-VI parity, source permission allowlist, private componen
 and updatePeriodMillis=0. See [the review and risk register](docs/qa/phase16-review.md).
 No TalkBack, merged release manifest, dependency vulnerability scan, R8 or
 device security regression was executed.
+
+## Phase 17 release checkpoint (source only)
+
+Reviewed current Play target API requirements and drafted review gates/listing
+material: [release checklist](docs/qa/phase17-release-checklist.md). Source
+target 37 exceeds the reviewed API 36 submission floor. Added a CI workflow
+for build, JVM tests, lint and release artifact checksums. No new APK/AAB,
+mapping, checksum or CI success is claimed until a workflow actually runs.
+No signing, Play Console action or publication occurred.

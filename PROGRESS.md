@@ -74,6 +74,16 @@ Working branch: `production-hardening`; main remains untouched.
 - Risk register and unexecuted invalid-image regression added. Manual TalkBack,
   dependency review, merged manifest, R8 and adversarial device tests remain.
 
+## Phase 17 — release checkpoint (NOT COMPLETE)
+
+- Checked current official Play target SDK policy: API 36 or later for ordinary
+  new apps/updates; existing source targets 37. Retained SDK settings.
+- Prepared release-gate matrix, EN/VI store copy, artifact and publisher checklist.
+- Added a build workflow intended to compile/test/lint the branch and upload
+  unsigned release outputs with checksums. Actual run results must be verified.
+- Production readiness is blocked by build, physical/device, accessibility,
+  power, privacy publisher information, secure owner signing and Play testing.
+
 ## Current verification environment
 
 Cloud Linux, JDK 21.0.13.1; no Android SDK, adb, emulator/KVM, or cached Gradle
@@ -84,7 +94,7 @@ Source retrieval used the GitHub connector with Git blob hash verification.
 
 ## Next
 
-1. Continue privacy, accessibility and release hardening in independent checkpoints.
+1. Verify GitHub Actions build status; fix compilation failures against the exact branch rather than merging to main.
 2. On a JDK 25 + Android SDK 37.2 workstation with Gradle dependencies, run
    `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest`.
 3. Run existing and new host and launcher checks on API 30–37 and physical
