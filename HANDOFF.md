@@ -71,3 +71,9 @@ can be run locally on a disposable Android device. The digital UI still needs
 device review. No production signing or merging.
 Run 51976266787 build job passed 22/22 JVM tests and both lint tasks.
 The Android app sources did not change during subsequent CI-only edits.
+
+Visual checkpoint from the last run before emulator removal:
+https://github.com/anhtuan1402/AquaClockWidgets/actions/runs/51976909477/artifacts/17923597452
+Home and the eight digital designs were inspected on API 30 in English.
+DigitalSheetTest passed before cancellation of the full catalog test.
+CI now runs a single build job. Keep device checks outside GitHub Actions.

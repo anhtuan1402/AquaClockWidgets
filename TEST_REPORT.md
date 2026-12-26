@@ -306,3 +306,15 @@ for debug APK, unsigned APK, AAB and R8 mapping from artifact 17923343008.
 The separate visual job failed to locate the Android virtual device. Per owner
 request, CI now runs only source checks, build, lint, JVM tests and uploads.
 Run device tests outside GitHub Actions. No new device validation claimed.
+
+### Digital visual evidence recovered before CI emulator removal
+
+In run 51976909477 the build job succeeded and the visual job was cancelled
+during the full gallery test. The earlier DigitalSheetTest completed successfully
+(1 test, 7.604 s). Artifact 17923597452 contains home.png and digital.png.
+Inspected both Android 11 captures. All eight faces showed legible, unclipped
+time at the shown sizes in English (144 x 144 or 296 x 136 dp). Home showed
+Undertow, Liquid glass and navigation. These are app and Android host renders.
+Full catalog coverage, other sizes, photos, OEM launchers and power remain
+unverified. App code is identical to c8176668. The subsequent single-job
+workflow has no emulator steps.
